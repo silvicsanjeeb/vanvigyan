@@ -26,7 +26,7 @@ It is built from the VanVigyan design system: plain HTML + CSS components, one s
 | Icons | `data/icons.yaml` |
 | Silvics | `silvics/*.py` → run `python3 silvics/build.py` → commit `static/silvics/` |
 
-Everything above can also be edited in the browser at **https://vanvigyan.com/admin/** (Decap CMS).
+Everything above can also be edited in the browser at **https://vanvigyan.com/admin/** (Sveltia CMS).
 
 ### Authors and keywords
 Every article, resource and app names its authors and exactly three keywords in its front matter:
@@ -68,7 +68,7 @@ On your PC: `hugo server` (Kankali, the IOF-HC map and search only work after `b
 2. **Cloudflare Workers** → Workers & Pages → Create application → connect the repository. Then Settings → Build:
    Build command `bash build.sh` · Deploy command `npx wrangler deploy` · Build variable `HUGO_VERSION` = `0.165.0`. The folder to publish is set in `wrangler.jsonc`.
 3. **Custom domain**: the Worker → Settings → Domains & Routes → Add → Custom Domain → add `vanvigyan.com` and `www.vanvigyan.com`.
-4. **CMS login**: deploy https://github.com/sveltia/sveltia-cms-auth to Cloudflare Workers (free), create a GitHub OAuth app whose callback is `https://<worker>/callback`, then put the Worker address in `static/admin/config.yml` (`base_url`) and your repository name in `repo`.
+4. **CMS login**: on GitHub create a fine-grained access token for this repository only (Contents: Read and write), open https://vanvigyan.com/admin/ → **Sign In Using Access Token** and paste it. Never save the token in this repository. The repository name is set in `static/admin/config.yml` (`repo`).
 5. **Old addresses → new**: see `REDIRECTS.md`.
 6. **Silvics comments (Disqus)**: in Disqus → Settings → Advanced → Trusted domains, add `vanvigyan.com`.
 7. **Kankali / IOF-HC map updates**: Cloudflare rebuilds when this repository changes. To rebuild when those apps change, add a Deploy hook (the Worker → Settings → Build) and call it from the apps' GitHub Actions (example in `extras/rebuild-vanvigyan.yml`).

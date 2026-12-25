@@ -1,23 +1,25 @@
 # =====================================================================
-#  Decap CMS (open-source content editor) for vanvigyan.com
-#  Open https://vanvigyan.com/admin/ and log in with GitHub.
-#  Docs: https://decapcms.org/docs/configuration-options/
+#  Sveltia CMS (open-source content editor) for vanvigyan.com
+#  Open https://vanvigyan.com/admin/ and choose "Sign In Using Access Token" (see README.md, step 4).
+#  Docs: https://sveltiacms.app/en/docs
 # =====================================================================
-# Log in with GitHub through a small free helper on Cloudflare Workers:
-# https://github.com/sveltia/sveltia-cms-auth  (see README.md, step 4).
 backend:
   name: github
-  repo: sanjeebingit/vanvigyan          # <- your new repository
+  repo: silvicsanjeeb/vanvigyan
   branch: main
-  base_url: https://decap-oauth.YOUR-SUBDOMAIN.workers.dev   # <- your Worker URL
+  auth_methods: [token]   # sign in with a GitHub access token (never write the token in this file)
 
-# Edit on your own PC without logging in:
-#   1) npx decap-server   2) hugo server   3) open http://localhost:1313/admin/
-local_backend: true
+# Edit on your own PC without logging in (Chrome or Edge):
+#   1) hugo server   2) open http://localhost:1313/admin/   3) "Work with Local Repository"
+
+# Leave empty optional fields out of the saved files
+output:
+  omit_empty_optional_fields: true
 
 site_url: https://vanvigyan.com/
 display_url: https://vanvigyan.com/
-logo_url: /images/logos/vanvigyan-icon-180.png
+logo:
+  src: /images/logos/vanvigyan-icon-180.png
 
 media_folder: static/images/uploads
 public_folder: /images/uploads
@@ -40,7 +42,7 @@ collections:
     public_folder: ""
     create: true
     slug: "{{fields.title}}"
-    summary: "{{year}}-{{month}}-{{day}} — {{title}}"
+    summary: "{{date | date('YYYY-MM-DD')}} — {{title}}"
     sortable_fields: [date, title]
     fields: &article_fields
       - { label: Title, name: title, widget: string }
@@ -82,7 +84,7 @@ collections:
     public_folder: ""
     create: true
     slug: "{{fields.title}}"
-    summary: "{{year}}-{{month}}-{{day}} — {{title}}"
+    summary: "{{date | date('YYYY-MM-DD')}} — {{title}}"
     sortable_fields: [date, title]
     hint: "Give the folder the same name as the English article to link the two translations."
     fields: *article_fields
@@ -444,7 +446,7 @@ collections:
     public_folder: ""
     create: true
     slug: "{{fields.title}}"
-    summary: "{{year}} — {{title}}"
+    summary: "{{date | date('YYYY')}} — {{title}}"
     sortable_fields: [date, title]
     editor: { preview: false }
     view_filters:
@@ -512,7 +514,7 @@ collections:
     public_folder: ""
     create: true
     slug: "{{fields.title}}"
-    summary: "{{year}} — {{title}}"
+    summary: "{{date | date('YYYY')}} — {{title}}"
     sortable_fields: [date, title]
     editor: { preview: false }
     fields:
@@ -567,7 +569,7 @@ collections:
     public_folder: ""
     create: true
     slug: "{{fields.title}}"
-    summary: "{{year}} — {{title}}"
+    summary: "{{date | date('YYYY')}} — {{title}}"
     sortable_fields: [date, title]
     editor: { preview: false }
     fields:
