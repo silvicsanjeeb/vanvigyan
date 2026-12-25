@@ -99,6 +99,6 @@ sections:
 ---
 
 
-I am an Assistant Professor at [Kathmandu Forestry College](https://www.kafcol.edu.np/) carrying-out teaching, research, publication and consulting services. I am interested in social-ecological systems and data science (and their intersection!), and my go-to tools for exploring those topics are R, Google Earth Engine and Q GIS.
+I am an Assistant Professor at the [Institute of Forestry](https://hc.tu.edu.np), Tribhuvan University, Hetauda, carrying-out teaching, research, publication and consulting services. I am interested in social-ecological systems and data science (and their intersection!), and my go-to tools for exploring those topics are R, Google Earth Engine and Q GIS.
 
 Right now, I'm also working (part-time and mostly remotely) on my PhD Project related to Ecosystems Services from Agroforestry system with a EU's Erasmus Mundus scholarship.
