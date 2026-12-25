@@ -95,7 +95,7 @@
     pMap.b.append(mapDiv, legend);
     const tip = el("div", "fd-tip"); tip.hidden = true;
     const note = el("p", "fd-note",
-      `Source: ${meta.source}. DBH classes include their lower limit; poles are below ${meta.pole_max} cm DBH. ` +
+      `Data: ${meta.source}. DBH classes include their lower limit; poles are below ${meta.pole_max} cm DBH. ` +
       `“Other species” holds unidentified trees and species with fewer than ${meta.rare_total} trees in the forest. ` +
       (meta.min_trees > 1 ? `To protect individual trees, species with fewer than ${meta.min_trees} trees in a block also go there, ` +
         `and DBH classes with fewer than ${meta.min_trees} trees of a species in a block are pooled as “Mixed”. ` : "") +
