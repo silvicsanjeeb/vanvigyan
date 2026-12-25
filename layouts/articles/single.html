@@ -1,0 +1,15 @@
+{{ define "main" }}
+<article>
+ {{ partial "article-head.html" . }}
+ <div class="vv-container">
+  {{- with partial "featured.html" . }}{{ $i := . }}{{ if gt .Width 1440 }}{{ $i = .Resize "1440x webp q80" }}{{ end }}
+  <figure class="vv-cover vv-wide"><img src="{{ $i.RelPermalink }}" width="{{ $i.Width }}" height="{{ $i.Height }}" alt="{{ $.Params.image.alt_text | default "" }}">{{ with $.Params.image.caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}</figure>
+  {{- end }}
+  <div class="vv-article-body">
+   <div class="vv-prose">{{ .Content }}</div>
+   {{ partial "author-cards.html" . }}
+   <p class="vv-back"><a class="vv-btn vv-btn--ghost" href="{{ "articles/" | relLangURL }}">{{ partial "icon.html" "arrow-left" }} {{ i18n "all_articles" }}</a></p>
+  </div>
+ </div>
+</article>
+{{ end }}

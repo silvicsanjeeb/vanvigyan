@@ -1,0 +1,14 @@
+{{- /* Breadcrumb: vanvigyan / apps / kankali — where you are, each part links back up. */ -}}
+{{- if not .IsHome -}}
+<nav class="vv-crumbs" aria-label="Breadcrumb" data-pagefind-ignore="all">
+ <div class="vv-container">
+  <ol>
+   <li><a href="{{ site.Home.RelPermalink }}">VanVigyan.com</a></li>
+   {{- range .Ancestors.Reverse }}{{ if not .IsHome }}
+   <li><a href="{{ .RelPermalink }}" title="{{ .Title }}">{{ path.Base (strings.TrimSuffix "/" .RelPermalink) }}</a></li>
+   {{- end }}{{ end }}
+   <li><span aria-current="page" title="{{ .Title }}">{{ path.Base (strings.TrimSuffix "/" .RelPermalink) }}</span></li>
+  </ol>
+ </div>
+</nav>
+{{- end -}}

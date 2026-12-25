@@ -1,0 +1,9 @@
+{{- /* Data figure with a title, legend, caption and source line (VanVigyan design system).
+   {{< figure-data title="Mean NDVI" src="ndvi.svg" caption="…" source="Sentinel-2 L2A" >}}
+   src: an image in the page bundle (SVG/PNG), or put inline SVG between the tags instead. */ -}}
+<figure class="vv-figure">
+ <div class="vv-figure__head"><h4 class="vv-figure__title">{{ .Get "title" }}</h4>{{ with .Get "legend" }}<div class="vv-legend">{{ . | safeHTML }}</div>{{ end }}</div>
+ {{- with .Get "src" }}{{ with $.Page.Resources.GetMatch . }}<img src="{{ .RelPermalink }}" alt="{{ $.Get "alt" | default ($.Get "title") }}" loading="lazy">{{ else }}<img src="{{ . | relURL }}" alt="{{ $.Get "alt" | default ($.Get "title") }}" loading="lazy">{{ end }}{{ end }}
+ {{- with .Inner }}{{ . | safeHTML }}{{ end }}
+ {{- if or (.Get "caption") (.Get "source") }}<figcaption>{{ .Get "caption" | markdownify }}{{ with .Get "source" }} <span class="vv-meta">{{ . | markdownify }}</span>{{ end }}</figcaption>{{ end }}
+</figure>

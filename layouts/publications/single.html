@@ -1,0 +1,7 @@
+{{ define "main" }}
+{{ partial "author-subnav.html" . }}
+<article>
+ {{ partial "item-head.html" (dict "page" . "eyebrow" (printf "%s · %s" (partial "pub-type.html" .Params.publication_types) (.Date.Format (site.Params.pub_date_format | default "January 2006"))) "cite" (partial "authors.html" (dict "page" . "list" .Params.authors)) "lede" .Params.publication) }}
+ {{ partial "item-body.html" (dict "page" . "back_url" .Parent.RelPermalink "back_text" (i18n "publications") "abstract" .Params.abstract) }}
+</article>
+{{ end }}

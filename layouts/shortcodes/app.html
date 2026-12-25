@@ -1,0 +1,3 @@
+{{- /* Embed an interactive app (AppEmbed):
+   {{< app src="/embed/kankali/" title="Kankali forest change" credit="Data: …" coords="27.43°N, 85.03°E" >}} */ -}}
+{{ partial "app-embed.html" (dict "src" (.Get "src" | relURL) "title" (.Get "title") "credit" (.Get "credit") "coords" (.Get "coords") "tall" (eq (.Get "tall") "true") "icon" (.Get "icon")) }}

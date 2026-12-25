@@ -1,0 +1,11 @@
+{{ define "main" }}
+{{ partial "author-subnav.html" . }}
+{{- $when := .Date.Format "2 January 2006" -}}
+{{- with .Params.date_end }}{{ $e := time . }}{{ if ne ($e.Format "20060102") ($.Date.Format "20060102") }}{{ $when = printf "%s – %s" $when ($e.Format "2 January 2006") }}{{ end }}{{ end -}}
+{{- $where := .Params.event | default "" -}}
+{{- with .Params.address }}{{ $loc := delimit (slice .city .country | complement (slice "" nil)) ", " }}{{ with $loc }}{{ $where = printf "%s · %s" $where . }}{{ end }}{{ end -}}
+<article>
+ {{ partial "item-head.html" (dict "page" . "eyebrow" (printf "Talk · %s" $when) "lede" $where "cite" (cond (isset .Params "authors") (partial "authors.html" (dict "page" . "list" .Params.authors)) "")) }}
+ {{ partial "item-body.html" (dict "page" . "back_url" .Parent.RelPermalink "back_text" (i18n "talks") "abstract" (.Params.abstract | default .Params.summary)) }}
+</article>
+{{ end }}

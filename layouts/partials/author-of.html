@@ -1,0 +1,6 @@
+{{- /* The author page a page belongs to (for publications / talks / projects inside content/en/authors/<name>/) */ -}}
+{{- $a := false -}}
+{{- $root := site.GetPage "/authors" -}}
+{{- if and .Parent (eq .Parent.Path $root.Path) (not (eq .Path $root.Path)) }}{{ $a = . }}{{ end -}}
+{{- if not $a }}{{ range .Ancestors }}{{ if and .Parent (eq .Parent.Path $root.Path) }}{{ $a = . }}{{ end }}{{ end }}{{ end -}}
+{{- return $a -}}

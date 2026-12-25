@@ -1,0 +1,24 @@
+# Sending the old websites to vanvigyan.com
+
+Paths inside vanvigyan.com (e.g. `/kankali/`, `/publications/…`) are already handled by `static/_redirects`.
+The two old domains need one Cloudflare rule each (Cloudflare dashboard → the old domain → **Rules → Redirect Rules → Create rule**).
+Keep both old domains' DNS "proxied" (orange cloud) and remove them from the old Pages projects' custom domains first.
+
+## sbhattarai.com.np (and www.)
+- If: *Hostname* `equals` `sbhattarai.com.np` **or** `www.sbhattarai.com.np`
+- Then: **Dynamic** redirect, expression
+  `concat("https://vanvigyan.com", http.request.uri.path)` · status **301** · Preserve query string ✔
+
+  (`/silvics/…` stays the same; old `/about/` pages go to the author page; `/kankali/` and `/iofhc-map/` are forwarded to `/apps/…` by `_redirects`.)
+
+## sanjeeb.name.np (and www.)
+Rule 1 — home page:
+- If: Hostname is `sanjeeb.name.np` or `www.sanjeeb.name.np` **and** URI Path `equals` `/`
+- Then: **Static** redirect to `https://vanvigyan.com/authors/sanjeeb-bhattarai/` · 301
+
+Rule 2 — everything else:
+- If: Hostname is `sanjeeb.name.np` or `www.sanjeeb.name.np`
+- Then: **Dynamic** `concat("https://vanvigyan.com", http.request.uri.path)` · 301
+  (`/publications/…`, `/talks/…`, `/projects/…` are forwarded to `/authors/sanjeeb-bhattarai/…` by `_redirects`.)
+
+The GitHub Pages copies (`vanvigyan.github.io/kankali`, `iofhc.github.io`) can stay as they are — the site loads them at build time.

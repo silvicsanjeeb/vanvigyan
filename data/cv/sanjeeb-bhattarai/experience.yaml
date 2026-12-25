@@ -1,0 +1,50 @@
+# Experience section. Edit via /admin or by hand. Leave date_end empty for current positions.
+title: Experience
+date_format: Jan 2006
+items:
+- title: Assistant Professor
+  company: Institute of Forestry (IOF), Tibhuvan University (TU)
+  company_url: ''
+  location: Hetauda
+  date_start: '2021-03-17'
+  date_end: ''
+  description: |-
+    Responsibilities include:
+
+    * Teaching
+    * Research
+    * Supervision
+    * Publication
+- title: Forestry and Environment Expert
+  company: Independantly and intermitently
+  company_url: ''
+  location: Nepal
+  date_start: '2005-09-01'
+  date_end: ''
+  description: |-
+    Projects include:
+     * Team leader _Expanded Long-Term Strategy (LTS) for Emissions from Forestry Sector of Nepal_ for Oxford Policy Management Limited (OPML), Nepal.
+     * Contributed to _Feasibility of Wood-based Infrastructure in Earthquake-prone Urban Himalaya: Assessing the Current Situation, Opportunities, and Challenges, and Developing a Long-term Strategy_ commissioned by Center for International Forestry Research (CIFOR), Bogor, Indonesia.
+     * Study team leader _Products, Demand, Supply, Export and Import of Forest Produce_ by Ministry of Industry, Commerce and Supplies (MoICS), Government of Nepal.
+     * Facilitation of several post/under-graduate students and professionals in forestry related courses, database and GIS applications
+     * Contribution to forestry and biological aspects of Environment Impact Assessment (EIA) and Initial Environmental Examination(IEE) for different infrastructure development projects
+- title: Assistant Professor
+  company: Kathmandu Forestry College (KAFCOL)
+  company_url: ''
+  location: Kathmandu
+  date_start: '2017-10-16'
+  date_end: '2021-03-16'
+  description: |-
+    Responsibilities include:
+
+    * Teaching
+    * Research
+    * Supervision
+    * Publication
+- title: Various
+  company: Various
+  company_url: ''
+  location: Nepal, Costa Rica, Denmark, the Netherlands, Kenya, and Thailand
+  date_start: '1998-02-01'
+  date_end: '2016-01-01'
+  description: University, Non-Government Organisations (NGOs) Research/Development, Government Public Services.

@@ -1,0 +1,7 @@
+{{- /* Callout (VanVigyan design system)
+   {{< callout type="tip" title="Field tip" >}}Text with **Markdown**{{< /callout >}}
+   type: note (default) | tip | caution */ -}}
+{{- $type := .Get "type" | default (.Get 0) | default "note" -}}
+{{- $titles := dict "note" "Note" "tip" "Tip" "caution" "Caution" -}}
+{{- $title := .Get "title" | default (index $titles $type) -}}
+<aside class="vv-callout vv-callout--{{ $type }}">{{ partial "icon.html" (dict "name" $type "size" 22) }}<div>{{ with $title }}<p class="vv-callout__title">{{ . }}</p>{{ end }}{{ .Inner | .Page.RenderString (dict "display" "block") }}</div></aside>

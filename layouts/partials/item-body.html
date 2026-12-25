@@ -1,0 +1,13 @@
+{{- /* Body for publication / talk / project pages. dict: page, back_url, back_text */ -}}
+{{- $p := .page -}}
+<div class="vv-container"><div class="vv-article-body">
+ {{- with partial "featured.html" $p }}{{ $i := . }}{{ if gt .Width 1200 }}{{ $i = .Resize "1200x webp q80" }}{{ end }}
+ <figure class="vv-cover" style="margin:0 0 var(--space-6);max-width:var(--content-width)"><img src="{{ $i.RelPermalink }}" width="{{ $i.Width }}" height="{{ $i.Height }}" alt="{{ $p.Params.image.alt_text | default "" }}">{{ with $p.Params.image.caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}</figure>
+ {{- end }}
+ <div class="vv-prose">
+  {{ with .abstract }}<section class="vv-abstract"><h2>Abstract</h2><p>{{ . | markdownify }}</p></section>{{ end }}
+  {{ $p.Content }}
+ </div>
+ {{- with $p.GetTerms "tags" }}<div class="vv-tags" style="margin-top:var(--space-6)">{{ range . }}<a class="vv-tag" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</div>{{ end }}
+ <p class="vv-back"><a class="vv-btn vv-btn--ghost" href="{{ .back_url }}">{{ partial "icon.html" "arrow-left" }} {{ .back_text }}</a></p>
+</div></div>

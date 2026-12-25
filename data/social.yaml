@@ -1,0 +1,38 @@
+# VanVigyan social accounts. Shown as "Follow" icons in the header, footer and
+# under every page. Icons: facebook, youtube, linkedin, tiktok, instagram, whatsapp, github, x, rss
+# (add new icon shapes in data/icons.yaml).
+follow:
+  - name: Facebook
+    icon: facebook
+    url: https://www.facebook.com/vanvigyan
+  - name: YouTube
+    icon: youtube
+    url: https://www.youtube.com/@vanvigyan
+  - name: LinkedIn group
+    icon: linkedin
+    url: https://www.linkedin.com/groups/41407449/
+  - name: TikTok
+    icon: tiktok
+    url: https://www.tiktok.com/@vanvigyan
+  - name: Instagram
+    icon: instagram
+    url: https://www.instagram.com/vanvigyan/
+  - name: WhatsApp
+    icon: whatsapp
+    url: https://wa.me/vanvigyan
+
+# "Share this page" buttons under every page. {url} and {title} are filled in.
+share:
+  - name: Facebook
+    icon: facebook
+    url: https://www.facebook.com/sharer/sharer.php?u={url}
+  - name: LinkedIn
+    icon: linkedin
+    url: https://www.linkedin.com/sharing/share-offsite/?url={url}
+  - name: WhatsApp
+    icon: whatsapp
+    url: https://wa.me/?text={title}%20{url}
+  # Un-comment to add more:
+  # - name: X
+  #   icon: x
+  #   url: https://x.com/intent/post?url={url}&text={title}

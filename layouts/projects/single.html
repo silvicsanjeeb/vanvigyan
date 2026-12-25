@@ -1,0 +1,7 @@
+{{ define "main" }}
+{{ partial "author-subnav.html" . }}
+<article>
+ {{ partial "item-head.html" (dict "page" . "eyebrow" (printf "Project · %s" (.Date.Format "January 2006")) "lede" .Params.summary) }}
+ {{ partial "item-body.html" (dict "page" . "back_url" (printf "%s#projects" ((partial "author-of.html" .).RelPermalink)) "back_text" (i18n "projects")) }}
+</article>
+{{ end }}

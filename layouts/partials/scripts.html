@@ -1,0 +1,3 @@
+{{- $js := resources.Get "js/site.js" | minify | fingerprint -}}
+<div id="vv-i18n" hidden data-search-title="{{ i18n "search_site" }}" data-placeholder="{{ i18n "search_placeholder" }}" data-loading="{{ i18n "search_loading" }}" data-unavailable="{{ i18n "search_unavailable" }}" data-results="{{ i18n "results" }}" data-close="{{ i18n "close" }}" data-lang="{{ site.Language.Lang }}" data-root="{{ site.Home.RelPermalink }}" data-base="{{ "" | relURL }}"></div>
+<script src="{{ $js.RelPermalink }}" defer></script>

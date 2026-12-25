@@ -1,0 +1,46 @@
+{{- $fallback := partial "is-fallback.html" . -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{- $title := cond .IsHome (printf "%s · %s" site.Title site.Params.tagline) (printf "%s · %s" .Title site.Title) }}
+<title>{{ $title }}</title>
+{{- $desc := .Description | default .Params.summary | default site.Params.description | plainify | truncate 200 }}
+<meta name="description" content="{{ $desc }}">
+<meta name="author" content="{{ site.Params.author }}">
+{{- /* English is the canonical copy of an untranslated page */}}
+{{- $canon := .Permalink }}{{ if $fallback }}{{ with partial "other-lang.html" . }}{{ $canon = .Permalink }}{{ end }}{{ end }}
+<link rel="canonical" href="{{ $canon }}">
+{{- if $fallback }}<meta name="robots" content="noindex, follow"><meta name="vv-fallback" content="1">{{ end }}
+{{- if not $fallback }}{{ range .AllTranslations }}{{ if not (partial "is-fallback.html" .) }}
+<link rel="alternate" hreflang="{{ .Language.LanguageCode }}" href="{{ .Permalink }}">{{ end }}{{ end }}{{ end }}
+{{- with .OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">{{ end }}
+{{- /* Social previews */}}
+{{- $img := partial "featured.html" . }}
+{{- $imgURL := (site.Params.sharing_image | absURL) }}{{ with $img }}{{ $imgURL = (.Fill "1200x630 smart webp q80").Permalink }}{{ end }}
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:type" content="{{ if eq .Section "articles" }}article{{ else }}website{{ end }}">
+<meta property="og:image" content="{{ $imgURL }}">
+<meta property="og:locale" content="{{ cond (eq site.Language.Lang "ne") "ne_NP" "en_US" }}">
+<meta name="twitter:card" content="{{ if $img }}summary_large_image{{ else }}summary{{ end }}">
+{{- /* Icons */}}
+<link rel="icon" href="{{ "images/logos/vanvigyan-icon.svg" | relURL }}" type="image/svg+xml">
+<link rel="icon" href="{{ "images/logos/vanvigyan-icon-32.png" | relURL }}" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{{ "images/logos/vanvigyan-icon-180.png" | relURL }}">
+<meta name="theme-color" content="#12372a">
+{{- /* Light/dark: set before the page paints (choice stored by the theme button) */}}
+<script>(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}if(t!=="dark"&&t!=="light")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t})();</script>
+{{- /* Fonts (Manrope, Inter, IBM Plex Mono, Noto Sans Devanagari) */}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap">
+{{- /* One small stylesheet: design tokens + components + site layout */}}
+{{- $css := slice (resources.Get "css/tokens.css") (resources.Get "css/components.css") (resources.Get "css/base.css") (resources.Get "css/site.css") | resources.Concat "css/vanvigyan.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{- partial "chrome-css.html" . }}
+{{- with site.Params.google_analytics }}{{ if hugo.IsProduction }}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ . }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","{{ . }}");</script>
+{{ end }}{{ end }}

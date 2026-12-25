@@ -1,0 +1,188 @@
+# Accomplishments (certificates, trainings, courses). Newest first.
+title: Accomplishments
+date_format: Jan 2006
+items:
+- title: Responsive Web Design Certification
+  organization: freeCodeCamp
+  organization_url: https://www.freecodecamp.org/
+  url: https://www.freecodecamp.org/learn/responsive-web-design-v9/
+  certificate_url: https://www.freecodecamp.org/certification/fccdd13553c-f6e8-43ba-aa42-d42fa67c1342/responsive-web-design-v9
+  date_start: '2026-09-01'
+  date_end: ''
+  description: ''
+- title: Indian Technical & Economic Cooperation (ITEC), Ministry of External Affairs (MEA), Govt. of India Sponsored Course on _Earth Observation Applications in Forestry_
+  organization: Indian Institute of Remote Sensing, Indian Space Research Organisation
+  organization_url: https://www.iirs.gov.in/
+  url: https://www.itecgoi.in/uploadfolder/1752737158114_Course_Content_EO_Applications_in_Foorestry.pdf
+  certificate_url: ''
+  date_start: '2026-02-02'
+  date_end: ''
+  description: Dehradun, India
+- title: Recent Advances in Space Applications for Forest Monitoring and Assessment
+  organization: Centre for Space Science and Technology Education in Asia and the Pacific (CSSTEAP) (_Affiliated to the United Nations_)
+  organization_url: ''
+  url: ''
+  certificate_url: ''
+  date_start: '2021-04-12'
+  date_end: ''
+  description: Online
+- title: Online Special Seminar on Forest Resources and Mathematical Modeling with R
+  organization: Institute of Statistical Mathematics, Japan, on behalf of Asian Agri-Forest Resource Management Research Consortium (AgFReM)
+  organization_url: ''
+  url: ''
+  certificate_url: ''
+  date_start: '2021-03-16'
+  date_end: ''
+  description: Online
+- title: 'Pest Risk Analysis (PRA) (Project: FAO/TCP/NEP/3702)'
+  organization: Forest Research and Training Center (FRTC), Government of Nepal
+  organization_url: https://frtc.gov.np
+  url: ''
+  certificate_url: ''
+  date_start: '2020-11-23'
+  date_end: ''
+  description: Kathmandu.
+- title: Reproducible Templates for Analysis and Dissemination
+  organization: Coursera
+  organization_url: https://www.coursera.org
+  url: ''
+  certificate_url: https://www.coursera.org/account/accomplishments/certificate/4DJB68PYGYJ5
+  date_start: '2020-10-30'
+  date_end: ''
+  description: ''
+- title: Introduction to Relational Database and SQL
+  organization: Coursera
+  organization_url: https://www.coursera.org
+  url: ''
+  certificate_url: https://www.coursera.org/account/accomplishments/certificate/VDP93X7YC9B8
+  date_start: '2020-10-01'
+  date_end: ''
+  description: ''
+- title: Coursera Administrator Training
+  organization: Coursera
+  organization_url: https://www.coursera.org
+  url: ''
+  certificate_url: https://www.coursera.org/account/accomplishments/certificate/RFLDUQULSHGH
+  date_start: '2020-08-01'
+  date_end: ''
+  description: ''
+- title: Build Data Analysis tools using R and DPLYR
+  organization: Coursera
+  organization_url: https://www.coursera.org
+  url: ''
+  certificate_url: https://www.coursera.org/account/accomplishments/certificate/CJVXVXDQGWZY
+  date_start: '2020-07-01'
+  date_end: ''
+  description: ''
+- title: COVID-19 Contact Tracing
+  organization: Coursera
+  organization_url: https://www.coursera.org
+  url: ''
+  certificate_url: https://www.coursera.org/account/accomplishments/certificate/BXYM2MZQPAX2
+  date_start: '2020-05-01'
+  date_end: ''
+  description: ''
+- title: 'Techniques in Forest Entomology and Intensive Pest Management (Project: FAO/TCP/NEP/3702)'
+  organization: Forest Research and Training Center (FRTC), Government of Nepal
+  organization_url: https://frtc.gov.np
+  url: ''
+  certificate_url: ''
+  date_start: '2019-12-07'
+  date_end: ''
+  description: Kathmandu.
+- title: 'Hands-on workshop with Google Earth Engine (GEE): training in accessing and analyzing annual, nation-wide tree cover data'
+  organization: Land Cover Land Use Change (LCLUC) Program of National Aeronautics and Space Administration (NASA), USA
+  organization_url: https://www.eastwestcommunity.org/2018ISMT
+  url: ''
+  certificate_url: ''
+  date_start: '2018-12-03'
+  date_end: ''
+  description: Kathmandu.
+- title: Training of Trainers on Silviculture and Forest Management.
+  organization: Silviculture Division of Department of Forests, Government of Nepal.
+  organization_url: ''
+  url: ''
+  certificate_url: ''
+  date_start: '2018-05-27'
+  date_end: '2018-06-10'
+  description: Various places in Nepal.
+- title: 'An Introduction to TESSA: the Toolkit for Ecosystem Service Site-based Assessment.'
+  organization: '[Birdlife International](https://www.unep-wcmc.org/) and [World Conservation Monitoring Centre, UK](https://www.unep-wcmc.org/).'
+  organization_url: ''
+  url: ''
+  certificate_url: ''
+  date_start: '2014-09-06'
+  date_end: ''
+  description: San Jose, Costa Rica.
+- title: Integrated Valuation of Environmental Services and Tradeoffs (InVest)
+  organization: '[Natural Capital (NatCap) Project at Stanford University](https://naturalcapitalproject.stanford.edu/) and [WWF, US](https://wwf.panda.org/wwf_offices/usa/).'
+  organization_url: ''
+  url: ''
+  certificate_url: ''
+  date_start: '2014-09-06'
+  date_end: ''
+  description: San Jose, Costa Rica.
+- title: Model Thinking
+  organization: Coursera
+  organization_url: https://www.coursera.org
+  url: ''
+  certificate_url: https://www.coursera.org/api/legacyCertificates.v1/spark/statementOfAccomplishment/970778~3296814/pdf
+  date_start: '2013-09-01'
+  date_end: ''
+  description: ''
+- title: Linking community monitoring to national MRV for REDD+
+  organization: '[Forest Carbon Partnership Facility (FCPF) of World Bank](https://www.forestcarbonpartnership.org/) and [Centro de Investigaciones en Geografía Ambiental (UNAM) Mexico](https://www.ciga.unam.mx/)'
+  organization_url: ''
+  url: ''
+  certificate_url: ''
+  date_start: '2011-09-12'
+  date_end: ''
+  description: ''
+- title: Use of Geo-informatics for Mapping and Modeling Forest Carbon Stocks in Nepal
+  organization: '[International Centre for Integrated Mountain Development (ICIMOD)](https://www.icimod.org/) and [Faculty of Geo-information Science and Earth Observation (ITC), the Netherlands](https://www.itc.nl/).'
+  organization_url: ''
+  url: ''
+  certificate_url: ''
+  date_start: '2011-05-16'
+  date_end: ''
+  description: ''
+- title: Hydrological and Carbon Stock Appraisal Tools in the context of Payment for Environmental Services (PES)
+  organization: '[International Centre for Integrated Mountain Development (ICIMOD)](https://www.icimod.org/) and [World Agroforestry Centre (ICRAF), South East Asia](http://www.worldagroforestry.org/region/SEA).'
+  organization_url: ''
+  url: ''
+  certificate_url: ''
+  date_start: '2009-10-20'
+  date_end: ''
+  description: ''
+- title: Spatially explicit assessment of tradeoffs and synergies amongst key ecosystem services in Sasumua watershed
+  organization: '[World Agroforestry Center (ICRAF), Nairobi, Kenya](http://www.worldagroforestry.org/).'
+  organization_url: http://www.worldagroforestry.org/
+  url: ''
+  certificate_url: ''
+  date_start: '2009-04-09'
+  date_end: '2009-09-08'
+  description: ''
+- title: Sustainable Tropical Forestry (SUTROFOR) Joint Summer Module
+  organization: Tropical Agricultural Research and Higher Education Centre (CATIE), Costa Rica
+  organization_url: https://www.catie.ac.cr/en/
+  url: ''
+  certificate_url: ''
+  date_start: '2008-07-25'
+  date_end: '2008-08-08'
+  description: ''
+- title: Youth Encounter for Sustainability (YES)
+  organization: ETHsustainability - Center for Sustainability at ETH Zurich, Switzerland
+  organization_url: https://ethz.ch/en/the-eth-zurich/sustainability.html/
+  url: ''
+  certificate_url: ''
+  date_start: '2008-07-05'
+  date_end: ''
+  description: ''
+- title: Interdisciplinary Land Use and Natural Resource Management Program, University of Copenhagen, Denmark
+  organization: 'Understanding Self-Sufficiency: Socio-economic and Natural Resources Sustainability of a Land Reform Program'
+  organization_url: https://sluse.dk/
+  url: ''
+  certificate_url: ''
+  date_start: '2008-03-05'
+  date_end: ''
+  description: ''

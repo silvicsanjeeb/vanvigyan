@@ -1,0 +1,7 @@
+<li>
+ <span class="vv-list__date">{{ .Date.Format "Jan 2006" }}</span>
+ <div>
+  <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  <p>{{ with .Params.event }}{{ . }}{{ end }}{{ with .Params.address }}{{ $loc := delimit (slice .city .country | complement (slice "" nil)) ", " }}{{ with $loc }} · {{ . }}{{ end }}{{ end }}{{ with .Params.location }} · {{ . }}{{ end }}</p>
+ </div>
+</li>

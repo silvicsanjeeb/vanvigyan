@@ -1,0 +1,8 @@
+/* VanVigyan — page-level rules (not used on the Silvics pages). Load after components.css. */
+html { scroll-padding-top: calc(var(--header-height) + 16px); }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1 0 auto; }
+img { max-width: 100%; height: auto; }
+::selection { background: var(--lichen); color: #12372a; }
+html.vv-noscroll { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

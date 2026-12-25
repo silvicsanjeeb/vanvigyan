@@ -1,0 +1,11 @@
+{{- /* Page head for publication / talk / project pages. dict: page, eyebrow */ -}}
+{{- $p := .page -}}
+<header class="vv-article-head">
+ <div class="vv-container"><div class="vv-article-head__inner">
+  <p class="vv-eyebrow">{{ .eyebrow }}</p>
+  <h1 class="vv-article-head__title">{{ $p.Title }}</h1>
+  {{ with .lede }}<p class="vv-article-head__lede">{{ . | markdownify }}</p>{{ end }}
+  {{ with .cite }}<p class="vv-cite">{{ . }}</p>{{ end }}
+  {{ partial "links.html" $p }}
+ </div></div>
+</header>

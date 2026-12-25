@@ -1,0 +1,27 @@
+{{- /* "Share this page" + "Follow" band, shown above the footer on every page.
+       Buttons and accounts: data/social.yaml */ -}}
+{{- $url := .Permalink -}}{{- $title := .Title | default site.Title -}}
+{{- if .IsHome }}{{ $title = site.Title }}{{ end -}}
+<section class="vv-share-band" aria-label="{{ i18n "share_this_page" }}" data-pagefind-ignore="all">
+ <div class="vv-container vv-share-band__inner">
+  <div class="vv-share">
+   <p class="vv-eyebrow">{{ i18n "share_this_page" }}</p>
+   <div class="vv-share__btns">
+    {{- range site.Data.social.share }}
+    {{- $href := replace (replace .url "{url}" ($url | urlquery)) "{title}" ($title | urlquery) }}
+    <a class="vv-sharebtn" href="{{ $href | safeURL }}" target="_blank" rel="noopener" data-vv-share="{{ .name }}">{{ partial "icon.html" (dict "name" .icon "size" 18) }}<span>{{ .name }}</span></a>
+    {{- end }}
+    <button class="vv-sharebtn" type="button" data-vv="copy" data-url="{{ $url }}" data-done="{{ i18n "link_copied" }}">{{ partial "icon.html" (dict "name" "link" "size" 18) }}<span>{{ i18n "copy_link" }}</span></button>
+    <button class="vv-sharebtn vv-sharebtn--native" type="button" data-vv="native-share" data-url="{{ $url }}" data-title="{{ $title }}" hidden>{{ partial "icon.html" (dict "name" "share" "size" 18) }}<span>{{ i18n "share" }}…</span></button>
+   </div>
+  </div>
+  <div class="vv-share vv-share--follow">
+   <p class="vv-eyebrow">{{ i18n "follow" }}</p>
+   <div class="vv-share__btns">
+    {{- range site.Data.social.follow }}
+    <a class="vv-sharebtn vv-sharebtn--icon" href="{{ .url }}" target="_blank" rel="noopener" aria-label="{{ .name }}" title="{{ .name }}">{{ partial "icon.html" (dict "name" .icon "size" 20) }}</a>
+    {{- end }}
+   </div>
+  </div>
+ </div>
+</section>

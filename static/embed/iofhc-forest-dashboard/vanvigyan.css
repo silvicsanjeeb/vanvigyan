@@ -1,0 +1,14 @@
+/* VanVigyan look for the dashboard (colours and fonts from assets/css/tokens.css) */
+html { background: #f7f6f1; color: #16211b; color-scheme: light; }
+html[data-theme="dark"] { background: #0e1813; color: #eef1ea; color-scheme: dark; }
+body { margin: 0; padding: 16px; font-family: "Inter", system-ui, sans-serif; }
+.app-head { margin-bottom: 16px; }
+.app-head h1 { font: 800 22px/28px "Manrope", system-ui, sans-serif; margin: 0 0 4px; }
+.app-head p { font-size: 14px; line-height: 20px; margin: 0; }
+.app-head a { color: #256541; }
+html[data-theme="dark"] .app-head a { color: #6cc08a; }
+.fd { --ink: #16211b; --ink-2: #4f5b53; --grid: #e3e2d8; --axis: #b4b9b1; --bar: #2f7a4f; --bar-dim: #bcd6c5;
+  --hover: #f0f4ec; --border: #d9d8cd; font-family: "Inter", system-ui, sans-serif; }
+.fd[data-theme="dark"] { --surface: #15231c; --ink: #eef1ea; --ink-2: #a9b5ac; --grid: #2a3b31; --axis: #64756a;
+  --bar: #4fa772; --bar-dim: #2b4a38; --hover: #1c2d24; --border: #2a3b31; }
+.fd-panel h3 { font-family: "Manrope", system-ui, sans-serif; }

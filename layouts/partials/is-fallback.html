@@ -1,0 +1,6 @@
+{{- /* true when a Nepali (/ne/) page is really the English file shown because no translation exists yet */ -}}
+{{- $fb := false -}}
+{{- if eq .Language.Lang "ne" -}}{{- with .File -}}
+  {{- if strings.Contains (replace .Filename "\\" "/") "/content/en/" -}}{{- $fb = true -}}{{- end -}}
+{{- end -}}{{- end -}}
+{{- return $fb -}}

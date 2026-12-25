@@ -1,0 +1,9 @@
+<li>
+ <span class="vv-list__date">{{ .Date.Format "2006" }}</span>
+ <div>
+  <p class="vv-eyebrow" style="margin-bottom:4px">{{ partial "pub-type.html" .Params.publication_types }}</p>
+  <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  <p class="vv-cite">{{ partial "authors.html" (dict "page" . "list" .Params.authors) }}.{{ with .Params.publication }} <em>{{ . | markdownify }}</em>{{ end }}</p>
+  {{ partial "links.html" . }}
+ </div>
+</li>

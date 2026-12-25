@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>IoF-HC Forest Summary Data Visualization Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="vanvigyan.css">
+</head>
+<body>
+<header class="app-head">
+  <h1>IoF-HC Forest Summary Data Visualization Dashboard</h1>
+  <p>Developed by Sanjeeb Bhattarai &lt;<a href="https://vanvigyan.com" target="_top">vanvigyan.com</a>&gt; on behalf of IoF-HC &lt;<a href="https://hc.tu.edu.np" target="_blank" rel="noopener">hc.tu.edu.np</a>&gt;</p>
+</header>
+<div class="fd" id="forest-dashboard" data-theme="light" data-version="20261225" data-base="data/">
+  <p class="fd-status" role="status">Loading forest data…</p>
+  <noscript>This dashboard needs JavaScript.</noscript>
+</div>
+<script>
+/* Same light/dark choice as the VanVigyan page around this app */
+(function () {
+  var box = document.getElementById("forest-dashboard"), outer = null;
+  try { if (window.parent !== window) outer = window.parent.document.documentElement; } catch (e) {}
+  function theme() {
+    var t = outer && outer.getAttribute("data-theme");
+    if (!t) { try { t = localStorage.getItem("theme"); } catch (e) {} }
+    if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    box.dataset.theme = t; document.documentElement.dataset.theme = t;
+  }
+  theme();
+  if (outer) new MutationObserver(theme).observe(outer, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script defer src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{{ define "main" }}
+<div class="vv-container">
+ <header class="vv-page-head"><p class="vv-eyebrow">{{ site.Title }}</p><h1 class="vv-page-head__title">{{ cond (eq .Data.Plural "keywords") (i18n "keywords") (i18n "topics") }}</h1></header>
+ <div class="vv-tags" style="padding-bottom:var(--space-8)">
+  {{ range .Data.Terms.ByCount }}<a class="vv-tag" href="{{ .Page.RelPermalink }}">{{ if eq $.Data.Plural "keywords" }}#{{ end }}{{ .Page.Title }} <span class="vv-meta">{{ .Count }}</span></a>{{ end }}
+ </div>
+</div>
+{{ end }}

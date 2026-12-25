@@ -1,0 +1,11 @@
+/* Only for pages that keep their own design (Silvics). tools/postbuild.py adds the
+   VanVigyan header, share band and footer with class="vv-chrome" around their content. */
+.vv-chrome { font-family: var(--font-sans); font-size: 17px; line-height: 28px; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.vv-chrome.vv-header, .vv-chrome.vv-share-band { background: var(--surface-200); }
+.vv-chrome h4 { margin: 0 0 var(--space-3); }
+.vv-chrome p { margin: 0; }
+.vv-chrome img { max-width: 100%; }
+.vv-chrome .vv-search__box p { margin: 0; }
+/* compact Search / Theme / Home buttons inside the page's own bar (phones, after scrolling) */
+.vv-alt-tools { display: none; align-items: center; gap: 2px; background: transparent; }
+.vv-alt-tools .vv-iconbtn { width: 36px; height: 36px; }

@@ -1,0 +1,7 @@
+{{- /* Featured image of a page bundle: image.filename in front matter, else featured.* / cover.* */ -}}
+{{- $res := false -}}
+{{- with .Params.image -}}{{- with .filename -}}{{- $res = $.Resources.GetMatch (path.Base .) -}}{{- end -}}{{- end -}}
+{{- if not $res -}}{{- $res = .Resources.GetMatch "featured*" -}}{{- end -}}
+{{- if not $res -}}{{- $res = .Resources.GetMatch "cover*" -}}{{- end -}}
+{{- if $res -}}{{- if not (in (slice "jpg" "jpeg" "png" "webp" "gif" "tif" "tiff" "bmp") (strings.TrimPrefix "." (path.Ext $res.Name | lower))) -}}{{- $res = false -}}{{- end -}}{{- end -}}
+{{- return $res -}}

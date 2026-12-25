@@ -1,0 +1,60 @@
+{{ define "main" }}
+{{- $s := .Params.sections -}}
+<div class="vv-container vv-home-hero">{{ partial "hero.html" . }}</div>
+
+{{- with $s.articles }}
+{{- $posts := where site.RegularPages "Section" "articles" }}
+<section class="vv-section" aria-labelledby="h-articles">
+ <div class="vv-container">
+  <div class="vv-section__head">
+   <div><p class="vv-eyebrow">{{ .eyebrow }}</p><h2 class="vv-section__title" id="h-articles">{{ .title }}</h2></div>
+   <a class="vv-btn vv-btn--ghost" href="{{ "articles/" | relLangURL }}">{{ i18n "all_articles" }} {{ partial "icon.html" "arrow-right" }}</a>
+  </div>
+  {{- if $posts }}
+  <div class="vv-grid">{{ range first (.count | default 3) $posts.ByDate.Reverse }}{{ partial "post-card.html" . }}{{ end }}</div>
+  {{- else }}<p class="vv-empty">{{ i18n "no_articles" }}</p>{{ end }}
+ </div>
+</section>
+{{- end }}
+
+{{- with $s.resources }}
+<section class="vv-section vv-section--alt" aria-labelledby="h-resources">
+ <div class="vv-container">
+  <div class="vv-section__head">
+   <div><p class="vv-eyebrow">{{ .eyebrow }}</p><h2 class="vv-section__title" id="h-resources">{{ .title }}</h2>{{ with .text }}<p class="vv-section__sub">{{ . }}</p>{{ end }}</div>
+   <a class="vv-btn vv-btn--ghost" href="{{ "resources/" | relLangURL }}">{{ i18n "all_resources" }} {{ partial "icon.html" "arrow-right" }}</a>
+  </div>
+  <div class="vv-grid">{{ range first (.count | default 3) (where site.RegularPages "Section" "resources").ByWeight }}{{ partial "post-card.html" . }}{{ end }}</div>
+ </div>
+</section>
+{{- end }}
+
+{{- with $s.apps }}
+<section class="vv-section" aria-labelledby="h-apps">
+ <div class="vv-container">
+  <div class="vv-section__head">
+   <div><p class="vv-eyebrow">{{ .eyebrow }}</p><h2 class="vv-section__title" id="h-apps">{{ .title }}</h2>{{ with .text }}<p class="vv-section__sub">{{ . }}</p>{{ end }}</div>
+   <a class="vv-btn vv-btn--ghost" href="{{ "apps/" | relLangURL }}">{{ i18n "all_apps" }} {{ partial "icon.html" "arrow-right" }}</a>
+  </div>
+  <div class="vv-grid">{{ range first (.count | default 3) (where site.RegularPages "Section" "apps").ByWeight }}{{ partial "post-card.html" . }}{{ end }}</div>
+ </div>
+</section>
+{{- end }}
+
+{{- with $s.about }}
+<section class="vv-section vv-section--alt" aria-labelledby="h-about">
+ <div class="vv-container">
+  <div class="vv-two">
+   <div>
+    <p class="vv-eyebrow">{{ .eyebrow }}</p>
+    <h2 class="vv-section__title" id="h-about">{{ .title }}</h2>
+   </div>
+   <div class="vv-prose">
+    {{ .text | markdownify | safeHTML }}
+    <p><a class="vv-btn vv-btn--secondary" href="{{ .url | relLangURL }}">{{ .link_text }} {{ partial "icon.html" "arrow-right" }}</a></p>
+   </div>
+  </div>
+ </div>
+</section>
+{{- end }}
+{{ end }}

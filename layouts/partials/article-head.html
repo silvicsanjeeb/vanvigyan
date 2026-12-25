@@ -1,0 +1,17 @@
+{{- /* ArticleHeader (VanVigyan design system) */ -}}
+{{- $other := partial "other-lang.html" . -}}
+<header class="vv-article-head">
+ <div class="vv-container"><div class="vv-article-head__inner">
+  <p class="vv-eyebrow">{{ .Params.eyebrow | default .Parent.Title }}</p>
+  <h1 class="vv-article-head__title">{{ .Title }}</h1>
+  {{ with .Params.lede | default .Params.summary | default .Description }}<p class="vv-article-head__lede">{{ . | markdownify }}</p>{{ end }}
+  <div class="vv-byline">
+   <span class="vv-byline__name">{{ partial "author-names.html" . }}</span>
+   <span class="vv-byline__sep">/</span><time class="vv-meta" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>
+   <span class="vv-byline__sep">/</span><span class="vv-meta">{{ partial "reading-time.html" . }} {{ i18n "min_read" }}</span>
+   {{- with $other }}{{ if not (partial "is-fallback.html" .) }}{{ if ne .RelPermalink $.RelPermalink }}{{ if not (partial "is-fallback.html" $) }}
+   <span class="vv-byline__sep">/</span><a class="vv-meta" href="{{ .RelPermalink }}" lang="{{ .Language.Lang }}">{{ i18n "other_lang_link" }}</a>{{ end }}{{ end }}{{ end }}{{ end }}
+  </div>
+ {{ partial "keywords.html" . }}
+ </div></div>
+</header>

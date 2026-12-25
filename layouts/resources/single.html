@@ -1,0 +1,27 @@
+{{ define "main" }}
+<article>
+ <header class="vv-page-head" style="padding-bottom:var(--space-5)">
+  <div class="vv-container">
+   <p class="vv-eyebrow">{{ .Params.category | default (i18n "resources") }}</p>
+   <h1 class="vv-page-head__title">{{ .Title }}</h1>
+   {{ with .Params.lede | default .Params.summary }}<p class="vv-page-head__lede">{{ . | markdownify }}</p>{{ end }}
+   <div class="vv-byline" style="margin-top:var(--space-4)"><span class="vv-byline__name">{{ partial "author-names.html" . }}</span></div>
+   {{ partial "keywords.html" . }}
+   {{- with .Params.link }}
+   <p style="margin-top:var(--space-5)"><a class="vv-btn vv-btn--primary" href="{{ . | relURL }}">{{ $.Params.cta | default (i18n "open_app") }} {{ partial "icon.html" "arrow-right" }}</a></p>
+   {{- end }}
+  </div>
+ </header>
+ <div class="vv-container vv-app-page">
+  {{- with .Params.embed }}
+  {{ partial "app-embed.html" (dict "src" (. | relURL) "title" $.Title "credit" $.Params.credit "coords" $.Params.coords "tall" true "icon" ($.Params.icon | default "layers")) }}
+  {{- end }}
+  {{- with partial "featured.html" . }}{{ if not $.Params.embed }}{{ $i := .Resize "1440x webp q80" }}
+  <figure class="vv-cover vv-wide" style="margin:0"><a href="{{ $.Params.link | relURL }}"><img src="{{ $i.RelPermalink }}" width="{{ $i.Width }}" height="{{ $i.Height }}" alt="{{ $.Title }}"></a></figure>
+  {{- end }}{{ end }}
+  {{ with .Content }}<div class="vv-prose" style="margin-top:var(--space-7)">{{ . }}</div>{{ end }}
+  {{ partial "author-cards.html" . }}
+  <p class="vv-back"><a class="vv-btn vv-btn--ghost" href="{{ .Parent.RelPermalink }}">{{ partial "icon.html" "arrow-left" }} {{ .Parent.Title }}</a></p>
+ </div>
+</article>
+{{ end }}

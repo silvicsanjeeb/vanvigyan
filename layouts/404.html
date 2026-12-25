@@ -1,0 +1,11 @@
+{{ define "main" }}
+<div class="vv-container" style="padding:var(--space-9) var(--space-4)">
+ <section class="vv-hero vv-contour vv-contour--forest">
+  <p class="vv-eyebrow">404</p>
+  <h1 class="vv-hero__title">{{ i18n "page_not_found" }}</h1>
+  <p class="vv-hero__lede">{{ i18n "page_not_found_text" }}</p>
+  <div class="vv-hero__actions"><a class="vv-btn vv-btn--on-forest" href="{{ site.Home.RelPermalink }}">{{ i18n "go_home" }} {{ partial "icon.html" "arrow-right" }}</a>
+  <button class="vv-btn vv-btn--outline-on-forest" type="button" data-vv="search">{{ i18n "search" }}</button></div>
+ </section>
+</div>
+{{ end }}

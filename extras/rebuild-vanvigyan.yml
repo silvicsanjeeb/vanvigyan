@@ -1,0 +1,12 @@
+# Put this file in the Kankali and IOF-HC map repositories as .github/workflows/rebuild-vanvigyan.yml
+# and add a repository secret CF_DEPLOY_HOOK = the Deploy hook URL from Cloudflare Pages (Settings -> Builds).
+name: Rebuild vanvigyan.com
+on:
+  push:
+    branches: [main, iofhc.github.io]
+  workflow_dispatch:
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -X POST "${{ secrets.CF_DEPLOY_HOOK }}"

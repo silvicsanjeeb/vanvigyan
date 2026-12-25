@@ -1,0 +1,7 @@
+{{- if gt .TotalPages 1 -}}
+<nav class="vv-pager" aria-label="Pages">
+ {{ if .HasPrev }}<a class="vv-btn vv-btn--secondary" href="{{ .Prev.URL }}">{{ partial "icon.html" "arrow-left" }} {{ i18n "newer" }}</a>{{ else }}<span></span>{{ end }}
+ <span class="vv-meta">{{ .PageNumber }} / {{ .TotalPages }}</span>
+ {{ if .HasNext }}<a class="vv-btn vv-btn--secondary" href="{{ .Next.URL }}">{{ i18n "older" }} {{ partial "icon.html" "arrow-right" }}</a>{{ else }}<span></span>{{ end }}
+</nav>
+{{- end -}}

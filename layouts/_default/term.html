@@ -1,0 +1,14 @@
+{{ define "main" }}
+<div class="vv-container">
+ <header class="vv-page-head"><p class="vv-eyebrow">{{ cond (eq .Data.Plural "keywords") (i18n "keywords") (i18n "topics") }}</p><h1 class="vv-page-head__title">{{ if eq .Data.Plural "keywords" }}#{{ end }}{{ .Title }}</h1></header>
+ {{- $cards := where .Pages "Section" "in" (slice "articles" "resources" "apps") }}
+ {{- if $cards }}<div class="vv-grid">{{ range $cards.ByDate.Reverse }}{{ partial "post-card.html" . }}{{ end }}</div>{{ end }}
+ {{- $other := where .Pages "Section" "not in" (slice "articles" "resources" "apps") }}
+ {{- with $other }}
+ <ul class="vv-list" style="margin-top:var(--space-6)">
+  {{ range .ByDate.Reverse }}<li><span class="vv-list__date">{{ .Date.Format "2006" }}</span><div><h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>{{ with .Params.summary }}<p>{{ . | plainify | truncate 160 }}</p>{{ end }}</div></li>{{ end }}
+ </ul>
+ {{- end }}
+ <div class="vv-section--tight"></div>
+</div>
+{{ end }}

@@ -1,0 +1,10 @@
+{{- /* Inline SVG icon from data/icons.yaml.
+       Usage: partial "icon.html" "search"   or   partial "icon.html" (dict "name" "search" "class" "x" "size" 20) */ -}}
+{{- $name := . -}}{{- $class := "" -}}{{- $size := 20 -}}
+{{- if reflect.IsMap . -}}{{- $name = .name -}}{{- $class = .class | default "" -}}{{- $size = .size | default 20 -}}{{- end -}}
+{{- $i := index site.Data.icons $name | default (index site.Data.icons "dot") -}}
+{{- if $i.fill -}}
+<svg class="vv-icon{{ with $class }} {{ . }}{{ end }}" width="{{ $size }}" height="{{ $size }}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="{{ $i.d }}"/></svg>
+{{- else -}}
+<svg class="vv-icon{{ with $class }} {{ . }}{{ end }}" width="{{ $size }}" height="{{ $size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="{{ $i.d }}"/></svg>
+{{- end -}}

@@ -1,0 +1,168 @@
+/* VanVigyan components — load after tokens.css. Class prefix: vv- */
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-100); color: var(--ink); font-family: var(--font-sans); font-size: 17px; line-height: 28px; -webkit-font-smoothing: antialiased; }
+:lang(ne) { font-family: var(--font-deva); }
+a { color: var(--canopy-green); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.vv-hero :focus-visible, .vv-footer :focus-visible { outline-color: var(--lichen); }
+.vv-container { max-width: var(--wide-width); margin: 0 auto; padding: 0 var(--space-4); }
+@media (min-width: 768px) { .vv-container { padding: 0 var(--space-6); } }
+
+/* contour-line background: put .vv-contour on any position:relative block */
+.vv-contour { position: relative; isolation: isolate; }
+.vv-contour::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--contour);
+  -webkit-mask: url("/images/contours.svg") center / cover no-repeat; mask: url("/images/contours.svg") center / cover no-repeat; border-radius: inherit; }
+.vv-contour--forest::before { background: var(--contour-on-forest); }
+
+/* eyebrow / meta */
+.vv-eyebrow { font: 500 12px/16px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--canopy-green); margin: 0; }
+.vv-meta { font: 400 13px/20px var(--font-mono); color: var(--ink-muted); }
+
+/* ---------- Button ---------- */
+.vv-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: var(--space-3) var(--space-5); border-radius: var(--radius-md);
+  font: 600 15px/20px var(--font-sans); text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: background-color .15s ease, border-color .15s ease; }
+.vv-btn--primary { background: var(--action); color: var(--on-action); }
+.vv-btn--primary:hover { background: var(--action-hover); }
+.vv-btn--secondary { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.vv-btn--secondary:hover { background: var(--surface-300); }
+.vv-btn--ghost { background: transparent; color: var(--canopy-green); padding-left: var(--space-2); padding-right: var(--space-2); }
+.vv-btn--ghost:hover { text-decoration: underline; }
+.vv-btn--on-forest { background: var(--on-forest); color: var(--forest-panel); }
+.vv-btn--on-forest:hover { background: var(--lichen); }
+.vv-btn--outline-on-forest { background: transparent; color: var(--on-forest); border-color: var(--on-forest-muted); }
+.vv-btn svg { width: 18px; height: 18px; }
+
+/* ---------- Tag ---------- */
+.vv-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.vv-tag { display: inline-flex; align-items: center; gap: 6px; padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); background: var(--tag-bg); color: var(--tag-ink);
+  font: 500 13px/20px var(--font-sans); text-decoration: none; }
+.vv-tag:hover { text-decoration: underline; }
+.vv-tag--outline { background: transparent; border: 1px solid var(--line-strong); color: var(--ink); }
+.vv-tag[aria-current="true"] { background: var(--action); color: var(--on-action); }
+
+/* ---------- SiteHeader ---------- */
+.vv-header { position: sticky; top: 0; z-index: 10; background: var(--surface-200); border-bottom: 1px solid var(--line); }
+.vv-header__bar { display: flex; align-items: center; gap: var(--space-5); min-height: var(--header-height); }
+.vv-brand { display: flex; align-items: center; gap: var(--space-3); text-decoration: none; color: inherit; margin-right: auto; }
+.vv-brand img { width: 40px; height: 40px; display: block; }
+.vv-brand__name { display: block; font: 800 18px/22px var(--font-display); letter-spacing: .02em; text-transform: uppercase; }
+.vv-brand__van { color: var(--forest-deep); }
+[data-theme="dark"] .vv-brand__van { color: var(--ink); }
+.vv-brand__vig { color: var(--canopy-green); }
+.vv-brand__tag { display: block; font: 700 10px/14px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--charcoal-moss); }
+.vv-nav { display: none; gap: var(--space-5); }
+.vv-nav a { font: 600 15px/20px var(--font-sans); color: var(--ink); text-decoration: none; padding: var(--space-2) 0; border-bottom: 2px solid transparent; }
+.vv-nav a:hover { color: var(--canopy-green); }
+.vv-nav a[aria-current="page"] { color: var(--canopy-green); border-bottom-color: var(--canopy-green); }
+.vv-header__tools { display: flex; align-items: center; gap: var(--space-2); }
+.vv-lang { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); padding: 2px; }
+.vv-lang a { font: 600 13px/18px var(--font-sans); padding: 4px 10px; border-radius: var(--radius-pill); color: var(--ink-muted); text-decoration: none; }
+.vv-lang a[aria-current="true"] { background: var(--action); color: var(--on-action); }
+.vv-lang a:lang(ne) { font-family: var(--font-deva); }
+.vv-iconbtn { width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: var(--radius-md); background: transparent; border: 1px solid transparent; color: var(--ink); cursor: pointer; }
+.vv-iconbtn:hover { background: var(--surface-300); }
+.vv-iconbtn svg { width: 20px; height: 20px; }
+.vv-menu { display: none; border-top: 1px solid var(--line); padding: var(--space-3) 0 var(--space-4); }
+.vv-menu.is-open { display: block; }
+.vv-menu a { display: block; padding: var(--space-3) 0; font: 600 17px/24px var(--font-sans); color: var(--ink); text-decoration: none; }
+@media (min-width: 900px) { .vv-nav { display: flex; } .vv-header__menu-btn { display: none; } .vv-menu { display: none !important; } }
+
+/* ---------- Hero ---------- */
+.vv-hero { background: var(--forest-panel); color: var(--on-forest); border-radius: var(--radius-lg); padding: var(--space-7) var(--space-5); overflow: hidden; }
+@media (min-width: 768px) { .vv-hero { padding: var(--space-9) var(--space-8); } }
+.vv-hero__lockup { display: block; height: 56px; width: auto; margin-bottom: var(--space-6); }
+.vv-hero__title { font: 800 40px/44px var(--font-display); letter-spacing: -.02em; margin: 0 0 var(--space-4); max-width: 16ch; }
+@media (min-width: 768px) { .vv-hero__title { font-size: 64px; line-height: 68px; } }
+.vv-hero__lede { font: 400 20px/32px var(--font-sans); color: var(--on-forest-muted); margin: 0 0 var(--space-6); max-width: 46ch; }
+.vv-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.vv-hero .vv-eyebrow { color: var(--on-forest-muted); margin-bottom: var(--space-3); }
+
+/* ---------- PostCard ---------- */
+.vv-card { display: flex; flex-direction: column; background: var(--surface-200); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; text-decoration: none; color: inherit; transition: box-shadow .2s ease, transform .2s ease; }
+.vv-card:hover { box-shadow: var(--shadow-card); transform: translateY(-2px); }
+.vv-card__media { aspect-ratio: 16 / 9; background: var(--surface-300); position: relative; }
+.vv-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vv-card__body { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); flex: 1; }
+.vv-card__title { font: 700 22px/30px var(--font-display); margin: 0; color: var(--ink); }
+.vv-card:hover .vv-card__title { color: var(--canopy-green); }
+.vv-card__excerpt { font: 400 15px/24px var(--font-sans); color: var(--ink-muted); margin: 0; }
+.vv-card__meta { margin-top: auto; padding-top: var(--space-3); display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.vv-grid { display: grid; gap: var(--space-5); grid-template-columns: 1fr; }
+@media (min-width: 768px) { .vv-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .vv-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* ---------- ArticleHeader ---------- */
+.vv-article-head { padding: var(--space-8) 0 var(--space-7); border-bottom: 1px solid var(--line); }
+.vv-article-head__inner { max-width: var(--content-width); }
+.vv-article-head__title { font: 800 34px/40px var(--font-display); letter-spacing: -.015em; margin: var(--space-3) 0 var(--space-4); }
+@media (min-width: 768px) { .vv-article-head__title { font-size: 48px; line-height: 54px; } }
+.vv-article-head__lede { font: 400 20px/32px var(--font-sans); color: var(--ink-muted); margin: 0 0 var(--space-5); }
+.vv-byline { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.vv-byline__name { font: 600 15px/20px var(--font-sans); }
+.vv-byline__sep { color: var(--line-strong); }
+
+/* ---------- Prose (article body) ---------- */
+.vv-prose { max-width: var(--measure); font: 400 17px/28px var(--font-sans); }
+.vv-prose h2 { font: 700 28px/36px var(--font-display); margin: var(--space-7) 0 var(--space-3); }
+.vv-prose h3 { font: 700 22px/30px var(--font-display); margin: var(--space-6) 0 var(--space-2); }
+.vv-prose code { font: 400 .875em/1 var(--font-mono); background: var(--surface-300); padding: 2px 6px; border-radius: var(--radius-sm); }
+.vv-prose pre { font: 400 14px/22px var(--font-mono); background: var(--surface-300); padding: var(--space-4); border-radius: var(--radius-sm); overflow-x: auto; }
+.vv-prose pre code { background: none; padding: 0; }
+.vv-prose :lang(ne), .vv-prose[lang="ne"] { font-family: var(--font-deva); font-size: 18px; line-height: 32px; }
+.vv-prose em.sci { font-style: italic; }
+
+/* ---------- Callout ---------- */
+.vv-callout { display: grid; grid-template-columns: 24px 1fr; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); color: var(--ink); }
+.vv-callout svg { width: 22px; height: 22px; margin-top: 3px; }
+.vv-callout__title { font: 700 15px/24px var(--font-display); margin: 0; }
+.vv-callout p { margin: 0; font: 400 15px/24px var(--font-sans); }
+.vv-callout--note { background: var(--note-bg); } .vv-callout--note svg { color: var(--river); }
+.vv-callout--tip { background: var(--tip-bg); } .vv-callout--tip svg { color: var(--canopy-green); }
+.vv-callout--caution { background: var(--caution-bg); } .vv-callout--caution svg { color: var(--contour-amber); }
+
+/* ---------- Figure (data figure) ---------- */
+.vv-figure { margin: 0; background: var(--surface-200); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-5); }
+.vv-figure__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-4); }
+.vv-figure__title { font: 700 17px/24px var(--font-display); margin: 0; }
+.vv-figure svg { width: 100%; height: auto; display: block; }
+.vv-figure .ax { stroke: var(--line); stroke-width: 1; }
+.vv-figure .ax-label { fill: var(--ink-muted); font: 400 11px var(--font-mono); }
+.vv-figure .s1 { stroke: var(--canopy-green); stroke-width: 2.5; fill: none; }
+.vv-figure .s2 { stroke: var(--river); stroke-width: 2.5; fill: none; stroke-dasharray: 6 4; }
+.vv-figure .hl { fill: var(--contour-amber); }
+.vv-figure figcaption { font: 400 13px/20px var(--font-sans); color: var(--ink-muted); margin-top: var(--space-3); }
+.vv-figure figcaption .vv-meta { display: block; }
+.vv-legend { display: flex; gap: var(--space-4); font: 400 13px/20px var(--font-mono); color: var(--ink-muted); }
+.vv-legend i { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 6px; }
+.vv-stat { display: flex; flex-direction: column; gap: var(--space-1); }
+.vv-stat__value { font: 500 32px/36px var(--font-mono); letter-spacing: -.01em; color: var(--ink); }
+.vv-stat__label { font: 400 13px/20px var(--font-sans); color: var(--ink-muted); }
+
+/* ---------- AppEmbed (slot for interactive forestry apps) ---------- */
+.vv-app { border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-200); }
+.vv-app__bar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
+.vv-app__title { font: 700 15px/20px var(--font-display); margin: 0 auto 0 0; }
+.vv-app__badge { font: 500 11px/16px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--river); border: 1px solid currentColor; border-radius: var(--radius-sm); padding: 2px 6px; }
+.vv-app__stage { position: relative; aspect-ratio: 16 / 9; background: var(--surface-300); }
+.vv-app__stage > iframe, .vv-app__stage > .vv-app__mount { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vv-app__grid { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 48px 48px; opacity: .7; }
+.vv-app__foot { display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); }
+
+/* ---------- SiteFooter ---------- */
+.vv-footer { background: var(--forest-panel); color: var(--on-forest); padding: var(--space-8) 0 var(--space-6); }
+.vv-footer a { color: var(--on-forest); text-decoration: none; }
+.vv-footer a:hover { text-decoration: underline; }
+.vv-footer__top { display: grid; gap: var(--space-6); grid-template-columns: 1fr; }
+@media (min-width: 768px) { .vv-footer__top { grid-template-columns: 2fr 1fr 1fr; } }
+.vv-footer__logo { height: 56px; width: auto; display: block; margin-bottom: var(--space-4); }
+.vv-footer p { color: var(--on-forest-muted); font: 400 15px/24px var(--font-sans); margin: 0; max-width: 40ch; }
+.vv-footer h4 { font: 500 12px/16px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--on-forest-muted); margin: 0 0 var(--space-3); }
+.vv-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font: 400 15px/24px var(--font-sans); }
+.vv-footer__bottom { margin-top: var(--space-7); padding-top: var(--space-4); border-top: 1px solid var(--contour-on-forest); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); font: 400 13px/20px var(--font-mono); color: var(--on-forest-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vv-card, .vv-btn { transition: none; }
+  .vv-card:hover { transform: none; }
+}

@@ -1,0 +1,27 @@
+{{- /* SiteFooter (VanVigyan design system) */ -}}
+{{- $other := partial "other-lang.html" . -}}
+<footer class="vv-footer vv-contour vv-contour--forest" data-pagefind-ignore="all">
+ <div class="vv-container">
+  <div class="vv-footer__top">
+   <div>
+    <img class="vv-footer__logo" src="{{ "images/logos/vanvigyan-lockup-bilingual-on-dark.svg" | relURL }}" width="217" height="56" alt="VanVigyan · वन विज्ञान">
+    <p>{{ site.Params.description }}</p>
+   </div>
+   <div>
+    <h4>{{ i18n "explore" }}</h4>
+    <ul>
+     {{- range site.Menus.main }}{{ if ne .Identifier "home" }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}{{ end }}
+    </ul>
+   </div>
+   <div>
+    <h4>{{ i18n "follow_short" }}</h4>
+    <ul class="vv-footer__follow">
+     {{- range site.Data.social.follow }}<li><a href="{{ .url }}" target="_blank" rel="noopener">{{ partial "icon.html" (dict "name" .icon "size" 16) }}{{ .name }}</a></li>{{ end }}
+     {{- with site.Home.OutputFormats.Get "rss" }}<li><a href="{{ .RelPermalink }}">{{ partial "icon.html" (dict "name" "rss" "size" 16) }}RSS</a></li>{{ end }}
+     {{- with $other }}<li><a href="{{ .RelPermalink }}" lang="{{ .Language.Lang }}">{{ partial "icon.html" (dict "name" "globe" "size" 16) }}{{ i18n "nepali_edition" }}</a></li>{{ end }}
+    </ul>
+   </div>
+  </div>
+  <div class="vv-footer__bottom"><span>{{ replace site.Copyright "{year}" (now.Format "2006") }} <a href="{{ "/" | relURL }}">VanVigyan.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">{{ site.Params.licence }}</a></span></div>
+ </div>
+</footer>

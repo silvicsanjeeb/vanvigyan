@@ -1,0 +1,3 @@
+{{- /* Older shortcode kept for existing pages: {{% alert note %}} … {{% /alert %}}  (note | warning) */ -}}
+{{- $type := .Get 0 | default "note" -}}{{- if eq $type "warning" }}{{ $type = "caution" }}{{ end -}}
+<aside class="vv-callout vv-callout--{{ $type }}">{{ partial "icon.html" (dict "name" $type "size" 22) }}<div>{{ .Inner }}</div></aside>

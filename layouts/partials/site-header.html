@@ -1,0 +1,37 @@
+{{- /* SiteHeader (VanVigyan design system). Menu: [languages.*.menus.main] in hugo.toml */ -}}
+{{- $page := . -}}
+{{- $other := partial "other-lang.html" . -}}
+{{- $home := site.Home -}}
+<header class="vv-header" data-pagefind-ignore="all">
+ <div class="vv-container">
+  <div class="vv-header__bar">
+   <a class="vv-brand" href="{{ $home.RelPermalink }}">
+    <img src="{{ "images/logos/vanvigyan-icon.svg" | relURL }}" width="40" height="40" alt="">
+    <span><span class="vv-brand__name"><span class="vv-brand__van">Van</span> <span class="vv-brand__vig">Vigyan</span></span>
+    <span class="vv-brand__tag">{{ site.Params.tagline }}</span></span></a>
+   <nav class="vv-nav" aria-label="Main">
+    {{- range site.Menus.main }}
+    {{- $active := or ($page.IsMenuCurrent "main" .) ($page.HasMenuCurrent "main" .) }}
+    {{- if and (not $active) .Page (ne .Identifier "home") }}{{ if $page.IsDescendant .Page }}{{ $active = true }}{{ end }}{{ end }}
+    <a href="{{ .URL }}"{{ if $active }} aria-current="page"{{ end }}>{{ .Name }}</a>
+    {{- end }}
+   </nav>
+   <div class="vv-header__tools">
+    <div class="vv-follow vv-follow--header" aria-label="{{ i18n "follow" }}">
+     {{- range site.Data.social.follow }}<a class="vv-iconbtn" href="{{ .url }}" target="_blank" rel="noopener" aria-label="{{ .name }}" title="{{ .name }}">{{ partial "icon.html" (dict "name" .icon "size" 18) }}</a>{{ end -}}
+    </div>
+    <div class="vv-lang" role="group" aria-label="{{ i18n "language" }}">
+     {{- if eq site.Language.Lang "en" }}<a href="{{ $page.RelPermalink }}" aria-current="true" lang="en">EN</a><a href="{{ with $other }}{{ .RelPermalink }}{{ end }}" lang="ne" hreflang="ne">नेपाली</a>
+     {{- else }}<a href="{{ with $other }}{{ .RelPermalink }}{{ end }}" lang="en" hreflang="en">EN</a><a href="{{ $page.RelPermalink }}" aria-current="true" lang="ne">नेपाली</a>{{ end -}}
+    </div>
+    <button class="vv-iconbtn" type="button" data-vv="search" aria-label="{{ i18n "search" }}" title="{{ i18n "search" }}">{{ partial "icon.html" "search" }}</button>
+    <button class="vv-iconbtn vv-theme-btn" type="button" data-vv="theme" aria-label="{{ i18n "switch_theme" }}" title="{{ i18n "switch_theme" }}">{{ partial "icon.html" (dict "name" "moon" "class" "vv-i-moon") }}{{ partial "icon.html" (dict "name" "sun" "class" "vv-i-sun") }}</button>
+    <button class="vv-iconbtn vv-header__menu-btn" type="button" data-vv="menu" aria-label="{{ i18n "menu" }}" aria-expanded="false" aria-controls="vv-menu">{{ partial "icon.html" "menu" }}</button>
+   </div>
+  </div>
+  <nav class="vv-menu" id="vv-menu" aria-label="Main (mobile)">
+   {{- range site.Menus.main }}<a href="{{ .URL }}">{{ .Name }}</a>{{ end }}
+   <div class="vv-follow vv-follow--menu">{{ range site.Data.social.follow }}<a class="vv-iconbtn" href="{{ .url }}" target="_blank" rel="noopener" aria-label="{{ .name }}">{{ partial "icon.html" .icon }}</a>{{ end }}</div>
+  </nav>
+ </div>
+</header>

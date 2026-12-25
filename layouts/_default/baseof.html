@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+{{- $fallback := partial "is-fallback.html" . }}
+<html lang="{{ site.Language.LanguageCode }}" data-theme="light">
+<head>
+{{ partial "head.html" . }}
+</head>
+<body class="{{ with .Section }}s-{{ . }}{{ end }}{{ if .IsHome }} is-home{{ end }}">
+<a class="vv-skip" href="#main">{{ i18n "skip" }}</a>
+{{ partial "site-header.html" . }}
+{{ partial "breadcrumb.html" . }}
+{{- if $fallback }}
+<div class="vv-container"><p class="vv-notice" role="note">{{ partial "icon.html" (dict "name" "note" "size" 18) }}<span>{{ i18n "not_translated" }}</span></p></div>
+{{- end }}
+<main id="main"{{ if $fallback }} lang="en"{{ else }} data-pagefind-body{{ end }}>
+{{ block "main" . }}{{ end }}
+</main>
+{{ partial "share.html" . }}
+{{ partial "site-footer.html" . }}
+{{ partial "scripts.html" . }}
+</body>
+</html>

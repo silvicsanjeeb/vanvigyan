@@ -1,0 +1,12 @@
+{{- /* Author card (photo, name, role, short bio, link to the profile). Pass the author page. */ -}}
+{{- $n := len (where (where site.RegularPages "Section" "in" (slice "articles" "resources" "apps")) "Params.authors" "intersect" (slice .File.ContentBaseName)) -}}
+<a class="vv-author-card" href="{{ .RelPermalink }}">
+ {{- with .Resources.GetMatch "avatar*" }}{{ $i := .Fill "160x160 Center webp q80" }}<img src="{{ $i.RelPermalink }}" width="80" height="80" alt="">
+ {{- else }}<span class="vv-author-card__initials" aria-hidden="true">{{ range first 2 (split .Title " ") }}{{ substr . 0 1 }}{{ end }}</span>{{ end }}
+ <span class="vv-author-card__body">
+  <span class="vv-author-card__name">{{ .Title }}</span>
+  {{ with .Params.role }}<span class="vv-author-card__role">{{ . }}{{ with $.Params.affiliation }} · {{ . }}{{ end }}</span>{{ end }}
+  {{ with .Params.bio }}<span class="vv-author-card__bio">{{ . | plainify | truncate 160 }}</span>{{ end }}
+  <span class="vv-meta">{{ $n }} {{ i18n "contributions" }} · {{ i18n "view_profile" }} →</span>
+ </span>
+</a>

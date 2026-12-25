@@ -1,0 +1,6 @@
+{{- /* The author pages listed in a page's "authors:" front matter (slugs of folders in content/en/authors/) */ -}}
+{{- $out := slice -}}
+{{- range .Params.authors -}}
+  {{- with site.GetPage (printf "/authors/%s" (. | urlize)) }}{{ $out = $out | append . }}{{ end -}}
+{{- end -}}
+{{- return $out -}}

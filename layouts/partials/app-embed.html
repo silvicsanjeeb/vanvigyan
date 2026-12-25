@@ -1,0 +1,19 @@
+{{- /* AppEmbed (VanVigyan design system).
+       dict: src (frame address), open (address for "open in a new tab"), title, credit, coords, tall (bool), icon */ -}}
+<section class="vv-app">
+ <div class="vv-app__bar">
+  <span style="color:var(--canopy-green)">{{ partial "icon.html" (.icon | default "layers") }}</span>
+  <h2 class="vv-app__title">{{ .title }}</h2>
+  <span class="vv-app__badge">{{ i18n "interactive" }}</span>
+  <a class="vv-iconbtn" href="{{ .open | default .src }}" target="_blank" rel="noopener" aria-label="{{ i18n "open_new_tab" }}" title="{{ i18n "open_new_tab" }}">{{ partial "icon.html" "external" }}</a>
+  <button class="vv-iconbtn" type="button" data-vv="fullscreen" aria-label="{{ i18n "full_screen" }}" title="{{ i18n "full_screen" }}">{{ partial "icon.html" "fullscreen" }}</button>
+ </div>
+ <div class="vv-app__stage vv-contour{{ if .tall }} vv-app__stage--tall{{ end }}">
+  <div class="vv-app__grid"></div>
+  <div class="vv-app__loading"><span class="vv-meta">{{ i18n "app_loading" }}</span></div>
+  <iframe src="{{ .src }}" title="{{ .title }}" loading="lazy" allow="fullscreen; geolocation" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+ </div>
+ {{- if or .coords .credit }}
+ <div class="vv-app__foot"><span class="vv-meta">{{ .coords }}</span><span class="vv-meta">{{ .credit | markdownify }}</span></div>
+ {{- end }}
+</section>

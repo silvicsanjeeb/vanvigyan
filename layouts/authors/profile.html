@@ -1,0 +1,173 @@
+{{ define "main" }}
+{{- $me := . -}}
+{{- $cv := index (site.Data.cv | default dict) (.Params.cv | default "") | default dict -}}
+{{- $s := .Params.sections -}}
+{{- $h := .Params.hero -}}
+
+{{ partial "author-subnav.html" . }}
+
+{{/* ============ HERO: "I'm a …" over slowly turning growth rings ============ */}}
+<div class="vv-container vv-home-hero">
+<section class="vv-about-hero" aria-labelledby="about-title">
+ <div class="vv-rings" aria-hidden="true"><svg id="vv-rings" viewBox="-500 -500 1000 1000"></svg></div>
+ <div>
+  <p class="vv-eyebrow">{{ $h.eyebrow }}</p>
+  <h1 class="vv-about-hero__title" id="about-title">
+   <span class="vv-sr">{{ $h.prefix }} {{ delimit $h.words ", " }}</span>
+   <span aria-hidden="true">{{ $h.prefix }} <span class="vv-rotate" id="vv-rotate" data-interval="{{ $h.interval | default 2400 }}">{{ range $i, $w := $h.words }}<span class="vv-rotate__word{{ if eq $i 0 }} is-on{{ end }}">{{ $w }}</span>{{ end }}</span></span>
+  </h1>
+  {{ with $h.lede }}<p class="vv-about-hero__lede">{{ . | markdownify }}</p>{{ end }}
+  <div class="vv-follow-row">
+   {{ with $h.button }}<a class="vv-btn vv-btn--on-forest" href="{{ .url }}">{{ .text }} {{ partial "icon.html" "arrow-right" }}</a>{{ end }}
+   {{ with $me }}{{ range .Params.social }}<a class="vv-iconbtn" href="{{ .link | safeURL }}"{{ if hasPrefix .link "http" }} target="_blank" rel="noopener"{{ end }} aria-label="{{ .name | default (.icon | humanize) }}" title="{{ .name | default (.icon | humanize) }}">{{ partial "icon.html" .icon }}</a>{{ end }}{{ end }}
+  </div>
+ </div>
+ {{ with $me }}{{ with .Resources.GetMatch "avatar*" }}{{ $img := .Fill "440x440 Center webp q82" }}
+ <div class="vv-about-hero__photo"><img src="{{ $img.RelPermalink }}" width="220" height="220" alt="{{ $me.Title }}"></div>
+ {{ end }}{{ end }}
+</section>
+</div>
+
+{{/* ============ ABOUT ============ */}}
+{{- with $cv.about }}
+<section id="about" class="vv-section">
+ <div class="vv-container">
+  <div class="vv-section__head"><div><p class="vv-eyebrow">{{ with $me }}{{ .Title }}{{ end }}</p><h2 class="vv-section__title">{{ .title }}</h2></div></div>
+  <div class="vv-prose" style="margin-bottom:var(--space-7)">{{ $me.Content }}</div>
+  <div class="vv-two">
+   <div>
+    <h3 class="vv-h3">Academic qualifications</h3>
+    <ul class="vv-iconlist">{{ range .qualifications }}<li>{{ partial "icon.html" "graduation-cap" }}<span><strong>{{ .degree }}</strong>: {{ .details | markdownify }}</span></li>{{ end }}</ul>
+   </div>
+   <div>
+    <h3 class="vv-h3">Interests</h3>
+    <ul class="vv-iconlist">{{ range .interests }}<li>{{ partial "icon.html" .icon }}<span>{{ .text }}</span></li>{{ end }}</ul>
+   </div>
+  </div>
+  <div class="vv-skills">
+   {{- range .skills }}
+   <div><div class="vv-skill__head">{{ partial "icon.html" .icon }}<span>{{ .name }}</span><span class="vv-skill__pct">{{ .percent }}%</span></div>
+   <div class="vv-bar" role="img" aria-label="{{ .name }}: {{ .percent }}%"><span style="width: {{ .percent }}%"></span></div></div>
+   {{- end }}
+  </div>
+ </div>
+</section>
+{{- end }}
+
+
+{{/* ============ CONTRIBUTIONS on VanVigyan ============ */}}
+{{- $mine := where (where site.RegularPages "Section" "in" (slice "articles" "resources" "apps")) "Params.authors" "intersect" (slice .File.ContentBaseName) }}
+{{- with $mine }}
+<section id="contributions" class="vv-section" style="border-top:1px solid var(--line)">
+ <div class="vv-container">
+  <div class="vv-section__head"><div><p class="vv-eyebrow">VanVigyan</p><h2 class="vv-section__title">{{ i18n "contributions_title" }}</h2></div></div>
+  <div class="vv-grid">{{ range .ByDate.Reverse }}{{ partial "post-card.html" . }}{{ end }}</div>
+ </div>
+</section>
+{{- end }}
+
+{{/* ============ EXPERIENCE ============ */}}
+{{- with $cv.experience }}
+{{- $fmt := .date_format | default "Jan 2006" }}
+<section id="experience" class="vv-section vv-section--alt">
+ <div class="vv-container">
+  <div class="vv-section__head"><h2 class="vv-section__title">{{ .title }}</h2></div>
+  <ol class="vv-timeline">
+   {{- range .items }}
+   <li>
+    <p class="vv-meta">{{ (time .date_start).Format $fmt }} – {{ with .date_end }}{{ (time .).Format $fmt }}{{ else }}{{ i18n "present" }}{{ end }}</p>
+    <h3>{{ .title }}</h3>
+    <p class="vv-meta">{{ with .company_url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end }}{{ .company }}{{ if .company_url }}</a>{{ end }}{{ with .location }} · {{ . }}{{ end }}</p>
+    {{ with .description }}<div class="vv-prose">{{ . | markdownify }}</div>{{ end }}
+   </li>
+   {{- end }}
+  </ol>
+ </div>
+</section>
+{{- end }}
+
+{{/* ============ ACCOMPLISHMENTS ============ */}}
+{{- with $cv.accomplishments }}
+{{- $fmt := .date_format | default "Jan 2006" }}
+<section id="accomplishments" class="vv-section">
+ <div class="vv-container">
+  <div class="vv-section__head"><h2 class="vv-section__title">{{ .title }}</h2></div>
+  <ul class="vv-list">
+   {{- range $i, $a := .items }}
+   <li{{ if ge $i 8 }} class="vv-list__more"{{ end }}>
+    <span class="vv-list__date">{{ (time .date_start).Format $fmt }}</span>
+    <div>
+     <h3>{{ with .url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end }}{{ .title | markdownify }}{{ if .url }}</a>{{ end }}</h3>
+     <p>{{ with .organization_url }}<a href="{{ . }}" target="_blank" rel="noopener">{{ end }}{{ .organization | markdownify }}{{ if .organization_url }}</a>{{ end }}{{ with .description }} · {{ . | markdownify }}{{ end }}</p>
+     {{ with .certificate_url }}<div class="vv-links"><a href="{{ . }}" target="_blank" rel="noopener">{{ partial "icon.html" (dict "name" "award" "size" 15) }}See certificate</a></div>{{ end }}
+    </div>
+   </li>
+   {{- end }}
+  </ul>
+  {{ if gt (len .items) 8 }}<button class="vv-btn vv-btn--secondary vv-more-btn" type="button" data-show-all="#accomplishments" data-less="Show fewer" aria-expanded="false"><span>{{ i18n "show_all" }} ({{ len .items }})</span> {{ partial "icon.html" "chevron-down" }}</button>{{ end }}
+ </div>
+</section>
+{{- end }}
+
+{{/* ============ PROJECTS ============ */}}
+{{- with $s.projects }}
+{{- with $me.GetPage "projects" }}
+<section id="projects" class="vv-section vv-section--alt">
+ <div class="vv-container">
+  <div class="vv-section__head"><h2 class="vv-section__title">{{ $s.projects.title }}</h2>{{ with $s.projects.subtitle }}<p class="vv-section__sub">{{ . }}</p>{{ end }}</div>
+  {{ with $s.projects.filters }}<div class="vv-tags vv-tags--filter" role="group" aria-label="Filter projects">{{ range $i, $f := . }}<button class="vv-tag" type="button" data-filter="{{ .tag }}" aria-current="{{ if eq $i 0 }}true{{ else }}false{{ end }}">{{ .name }}</button>{{ end }}</div>{{ end }}
+  <div class="vv-grid">{{ range .Pages.ByDate.Reverse }}{{ partial "project-card.html" . }}{{ end }}</div>
+ </div>
+</section>
+{{- end }}
+{{- end }}
+
+{{/* ============ TALKS ============ */}}
+{{- with $s.talks }}{{ $n := .count | default 5 }}
+{{- with $me.GetPage "talks" }}{{ $all := .Pages.ByDate.Reverse }}
+<section id="talks" class="vv-section">
+ <div class="vv-container">
+  <div class="vv-section__head"><h2 class="vv-section__title">{{ $s.talks.title }}</h2>{{ if gt (len $all) $n }}<a class="vv-btn vv-btn--ghost" href="{{ .RelPermalink }}">{{ i18n "see_all" }} ({{ len $all }}) {{ partial "icon.html" "arrow-right" }}</a>{{ end }}</div>
+  <ul class="vv-list">{{ range first $n $all }}{{ partial "talk-item.html" . }}{{ end }}</ul>
+ </div>
+</section>
+{{- end }}{{ end }}
+
+{{/* ============ PUBLICATIONS ============ */}}
+{{- with $s.publications }}{{ $n := .count | default 5 }}
+{{- with $me.GetPage "publications" }}{{ $all := .Pages.ByDate.Reverse }}
+<section id="publications" class="vv-section vv-section--alt">
+ <div class="vv-container">
+  <div class="vv-section__head"><h2 class="vv-section__title">{{ $s.publications.title }}</h2>{{ if gt (len $all) $n }}<a class="vv-btn vv-btn--ghost" href="{{ .RelPermalink }}">{{ i18n "see_all" }} ({{ len $all }}) {{ partial "icon.html" "arrow-right" }}</a>{{ end }}</div>
+  <ol class="vv-list">{{ range first $n $all }}{{ partial "pub-item.html" . }}{{ end }}</ol>
+ </div>
+</section>
+{{- end }}{{ end }}
+
+{{/* ============ CONTACT ============ */}}
+{{- with $cv.contact }}
+<section id="contact" class="vv-section">
+ <div class="vv-container">
+  <div class="vv-section__head"><div><h2 class="vv-section__title">{{ .title }}</h2>{{ with .subtitle }}<p class="vv-section__sub">{{ . | markdownify }}</p>{{ end }}</div></div>
+  <div class="vv-contact">
+   {{- if and .email_form .form_endpoint }}
+   <form class="vv-form" name="contact" method="POST" action="{{ .form_endpoint }}">
+    <p class="vv-hp"><label>Leave empty <input name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
+    <label for="c-name">Name</label><input id="c-name" type="text" name="name" required autocomplete="name">
+    <label for="c-email">Email</label><input id="c-email" type="email" name="email" required autocomplete="email">
+    <label for="c-msg">Message</label><textarea id="c-msg" name="message" rows="5" required></textarea>
+    <button class="vv-btn vv-btn--primary" type="submit">Send message</button>
+   </form>
+   {{- end }}
+   <ul class="vv-iconlist">
+    {{ with .email }}<li>{{ partial "icon.html" "mail" }}<span><a href="mailto:{{ . }}">{{ . }}</a></span></li>{{ end }}
+    {{ with .whatsapp }}<li>{{ partial "icon.html" "whatsapp" }}<span><a href="https://wa.me/{{ . }}" target="_blank" rel="noopener">WhatsApp @{{ . }}</a></span></li>{{ end }}
+    {{ with .address }}<li>{{ partial "icon.html" "location" }}<span>{{ .street }}<br>{{ .city }}, {{ .region }} {{ .postcode }}<br>{{ .country }}</span></li>{{ end }}
+    {{ with .directions }}<li>{{ partial "icon.html" "compass" }}<span>{{ . }}</span></li>{{ end }}
+    {{ with .map_latitude }}<li>{{ partial "icon.html" "map" }}<span><a href="https://www.openstreetmap.org/?mlat={{ . }}&amp;mlon={{ $cv.contact.map_longitude }}#map=17/{{ . }}/{{ $cv.contact.map_longitude }}" target="_blank" rel="noopener">View on map</a></span></li>{{ end }}
+   </ul>
+  </div>
+ </div>
+</section>
+{{- end }}
+{{ end }}

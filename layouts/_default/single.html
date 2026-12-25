@@ -1,0 +1,14 @@
+{{ define "main" }}
+<article>
+ <header class="vv-page-head"><div class="vv-container">
+  {{ with .Params.eyebrow }}<p class="vv-eyebrow">{{ . }}</p>{{ end }}
+  <h1 class="vv-page-head__title">{{ .Title }}</h1>
+  {{ with .Params.lede | default .Params.subtitle }}<p class="vv-page-head__lede">{{ . | markdownify }}</p>{{ end }}
+ </div></header>
+ <div class="vv-container" style="padding-bottom:var(--space-8)">
+  {{- with partial "featured.html" . }}{{ $i := . }}{{ if gt .Width 1440 }}{{ $i = .Resize "1440x webp q80" }}{{ end }}
+  <figure class="vv-cover vv-wide" style="margin:0 0 var(--space-6)"><img src="{{ $i.RelPermalink }}" width="{{ $i.Width }}" height="{{ $i.Height }}" alt=""></figure>{{ end }}
+  <div class="vv-prose">{{ .Content }}</div>
+ </div>
+</article>
+{{ end }}

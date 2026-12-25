@@ -1,0 +1,592 @@
+# =====================================================================
+#  Decap CMS (open-source content editor) for vanvigyan.com
+#  Open https://vanvigyan.com/admin/ and log in with GitHub.
+#  Docs: https://decapcms.org/docs/configuration-options/
+# =====================================================================
+# Log in with GitHub through a small free helper on Cloudflare Workers:
+# https://github.com/sveltia/sveltia-cms-auth  (see README.md, step 4).
+backend:
+  name: github
+  repo: sanjeebingit/vanvigyan          # <- your new repository
+  branch: main
+  base_url: https://decap-oauth.YOUR-SUBDOMAIN.workers.dev   # <- your Worker URL
+
+# Edit on your own PC without logging in:
+#   1) npx decap-server   2) hugo server   3) open http://localhost:1313/admin/
+local_backend: true
+
+site_url: https://vanvigyan.com/
+display_url: https://vanvigyan.com/
+logo_url: /images/logos/vanvigyan-icon-180.png
+
+media_folder: static/images/uploads
+public_folder: /images/uploads
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+
+  # ------------------------------------------------------------------
+  #  ARTICLES  (English and Nepali are separate folders)
+  # ------------------------------------------------------------------
+  - name: articles
+    label: Articles (English)
+    label_singular: Article
+    folder: content/en/articles
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    slug: "{{fields.title}}"
+    summary: "{{year}}-{{month}}-{{day}} — {{title}}"
+    sortable_fields: [date, title]
+    fields: &article_fields
+      - { label: Title, name: title, widget: string }
+      - { label: Date, name: date, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: Summary (one or two sentences, shown on cards), name: summary, widget: text }
+      - label: Authors
+        name: authors
+        widget: relation
+        collection: authors
+        search_fields: [title]
+        value_field: "{{slug}}"
+        display_fields: [title]
+        multiple: true
+        min: 1
+        hint: "Pick from the Authors list (add a new author there first)."
+      - label: "Keywords (exactly 3, shown as #hashtags)"
+        name: keywords
+        widget: list
+        min: 3
+        max: 3
+      - label: Cover image
+        name: image
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { label: "Image (or put a file called featured.jpg in the folder)", name: filename, widget: image, required: false, choose_url: false }
+          - { label: Caption, name: caption, widget: string, required: false }
+          - { label: Alt text, name: alt_text, widget: string, required: false }
+      - { label: Draft (not published), name: draft, widget: boolean, default: false, required: false }
+      - { label: Text, name: body, widget: markdown, hint: "Boxes: {{< callout type=\"tip\" title=\"Field tip\" >}}text{{< /callout >}} — Apps: {{< app src=\"/embed/kankali/\" title=\"…\" >}}" }
+
+  - name: articles_ne
+    label: लेखहरू (Nepali)
+    label_singular: लेख
+    folder: content/ne/articles
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    slug: "{{fields.title}}"
+    summary: "{{year}}-{{month}}-{{day}} — {{title}}"
+    sortable_fields: [date, title]
+    hint: "Give the folder the same name as the English article to link the two translations."
+    fields: *article_fields
+
+  # ------------------------------------------------------------------
+  #  APPS
+  # ------------------------------------------------------------------
+  - name: apps
+    label: Apps
+    label_singular: App
+    folder: content/en/apps
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    slug: "{{fields.title}}"
+    sortable_fields: [weight, title]
+    editor: { preview: false }
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Order on the Apps page, name: weight, widget: number, value_type: int, default: 10 }
+      - { label: Label above the title, name: category, widget: string, required: false, hint: "e.g. Interactive map, Teaching resource" }
+      - { label: Icon, name: icon, widget: string, required: false, hint: "tree, seedling, map, layers, database …" }
+      - { label: Summary (shown on cards), name: summary, widget: text }
+      - { label: "Developed by (Markdown, shown in the heading instead of the author name)", name: developed_by, widget: string, required: false }
+      - label: Authors
+        name: authors
+        widget: relation
+        collection: authors
+        search_fields: [title]
+        value_field: "{{slug}}"
+        display_fields: [title]
+        multiple: true
+        min: 1
+        hint: "Pick from the Authors list (add a new author there first)."
+      - label: "Keywords (exactly 3, shown as #hashtags)"
+        name: keywords
+        widget: list
+        min: 3
+        max: 3
+      - { label: "Show this app in a frame (address, e.g. /embed/kankali/ or https://…)", name: embed, widget: string, required: false }
+      - { label: "Or: button link to open the app (e.g. /silvics/)", name: link, widget: string, required: false }
+      - { label: Button text, name: cta, widget: string, required: false }
+      - { label: Place / coordinates (under the frame), name: coords, widget: string, required: false }
+      - { label: Data credit (under the frame, Markdown), name: credit, widget: string, required: false }
+      - { label: Description, name: body, widget: markdown, required: false }
+
+  - name: resources
+    label: Resources
+    label_singular: Resource
+    folder: content/en/resources
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    slug: "{{fields.title}}"
+    sortable_fields: [weight, title]
+    editor: { preview: false }
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Order on the Resources page, name: weight, widget: number, value_type: int, default: 10 }
+      - { label: Label above the title, name: category, widget: string, required: false, hint: "e.g. Study guide, Lecture notes" }
+      - { label: Icon, name: icon, widget: string, required: false, hint: "book, seedling, tree, file …" }
+      - { label: Summary (shown on cards), name: summary, widget: text }
+      - label: Authors
+        name: authors
+        widget: relation
+        collection: authors
+        search_fields: [title]
+        value_field: "{{slug}}"
+        display_fields: [title]
+        multiple: true
+        min: 1
+        hint: "Pick from the Authors list (add a new author there first)."
+      - label: "Keywords (exactly 3, shown as #hashtags)"
+        name: keywords
+        widget: list
+        min: 3
+        max: 3
+      - { label: "Show this app in a frame (address, e.g. /embed/kankali/ or https://…)", name: embed, widget: string, required: false }
+      - { label: "Or: button link to open the app (e.g. /silvics/)", name: link, widget: string, required: false }
+      - { label: Button text, name: cta, widget: string, required: false }
+      - { label: Place / coordinates (under the frame), name: coords, widget: string, required: false }
+      - { label: Data credit (under the frame, Markdown), name: credit, widget: string, required: false }
+      - { label: Description, name: body, widget: markdown, required: false }
+
+  # ------------------------------------------------------------------
+  #  PAGES & SETTINGS
+  # ------------------------------------------------------------------
+  - name: pages
+    label: Home page, About page & social links
+    editor: { preview: false }
+    files:
+      - name: home_en
+        label: "Home page (English)"
+        file: content/en/_index.md
+        fields: &home_fields
+          - { label: Page title, name: title, widget: string }
+          - { label: Description (search engines), name: description, widget: text }
+          - label: Hero
+            name: hero
+            widget: object
+            fields:
+              - { label: Small label, name: eyebrow, widget: string, required: false }
+              - { label: Headline (8 words or fewer), name: title, widget: string }
+              - { label: One sentence under the headline, name: lede, widget: text }
+              - { label: Main button, name: primary, widget: object, fields: [ { label: Text, name: text, widget: string }, { label: Link, name: url, widget: string } ] }
+              - { label: Second button, name: secondary, widget: object, required: false, fields: [ { label: Text, name: text, widget: string }, { label: Link, name: url, widget: string } ] }
+          - label: Sections
+            name: sections
+            widget: object
+            fields:
+              - { label: Latest articles, name: articles, widget: object, fields: [ { label: Small label, name: eyebrow, widget: string, required: false }, { label: Title, name: title, widget: string }, { label: How many, name: count, widget: number, value_type: int } ] }
+              - { label: Resources, name: resources, widget: object, required: false, fields: [ { label: Small label, name: eyebrow, widget: string, required: false }, { label: Title, name: title, widget: string }, { label: Text, name: text, widget: text, required: false }, { label: How many, name: count, widget: number, value_type: int } ] }
+              - { label: Apps, name: apps, widget: object, fields: [ { label: Small label, name: eyebrow, widget: string, required: false }, { label: Title, name: title, widget: string }, { label: Text, name: text, widget: text, required: false }, { label: How many, name: count, widget: number, value_type: int } ] }
+              - { label: About strip, name: about, widget: object, fields: [ { label: Small label, name: eyebrow, widget: string, required: false }, { label: Title, name: title, widget: string }, { label: Text, name: text, widget: markdown }, { label: Button text, name: link_text, widget: string }, { label: Button link, name: url, widget: string } ] }
+      - name: home_ne
+        label: "गृहपृष्ठ — Home page (Nepali)"
+        file: content/ne/_index.md
+        fields: *home_fields
+      - name: about_page
+        label: "About VanVigyan page"
+        file: content/en/about/index.md
+        fields:
+          - { label: Title, name: title, widget: string }
+          - { label: Small label, name: eyebrow, widget: string, required: false }
+          - { label: Intro sentence, name: lede, widget: text, required: false }
+          - { label: Text, name: body, widget: markdown }
+      - name: social
+        label: "Social links (Follow) & Share buttons"
+        file: data/social.yaml
+        fields:
+          - label: Follow VanVigyan
+            name: follow
+            widget: list
+            summary: "{{fields.name}}"
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Icon, name: icon, widget: select, options: [facebook, youtube, linkedin, tiktok, instagram, github, x, whatsapp, rss] }
+              - { label: Link, name: url, widget: string }
+          - label: Share buttons
+            name: share
+            widget: list
+            summary: "{{fields.name}}"
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Icon, name: icon, widget: select, options: [facebook, linkedin, x, whatsapp] }
+              - { label: "Share address ({url} and {title} are filled in)", name: url, widget: string }
+
+  # ------------------------------------------------------------------
+  #  ABOUT: PROFILE, CV DATA
+  # ------------------------------------------------------------------
+  - name: authors
+    label: Authors
+    label_singular: Author
+    folder: content/en/authors
+    path: "{{slug}}/_index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    slug: "{{fields.title}}"
+    filter: { field: profile_type, value: simple }
+    editor: { preview: false }
+    description: "One folder per author. Put a square photo called avatar.jpg in the author's folder."
+    fields:
+      - { label: Full name, name: title, widget: string }
+      - { label: Role, name: role, widget: string, required: false, hint: "e.g. MSc student, Lecturer" }
+      - { label: Affiliation, name: affiliation, widget: string, required: false }
+      - { label: Short bio (one or two sentences, on author cards), name: bio, widget: text, required: false }
+      - { label: Order on the Authors page, name: weight, widget: number, value_type: int, default: 10 }
+      - { label: Profile type, name: profile_type, widget: hidden, default: simple }
+      - label: Profile links
+        name: social
+        widget: list
+        required: false
+        fields:
+          - { label: Link, name: link, widget: string }
+          - { label: Icon, name: icon, widget: select, options: [google-scholar, orcid, researchgate, linkedin, github, facebook, youtube, x, envelope] }
+          - { label: Label, name: name, widget: string, required: false }
+      - { label: Biography, name: body, widget: markdown, required: false }
+
+  - name: homepage
+    label: "Sanjeeb Bhattarai: full profile & CV"
+    description: Biography, qualifications, interests, skills, experience, accomplishments and contact details shown on the About page.
+    editor: { preview: false }
+    files:
+
+      - name: profile
+        label: "Profile, biography, banner & sub-menu"
+        file: content/en/authors/sanjeeb-bhattarai/_index.md
+        fields:
+          - { label: Full name, name: title, widget: string }
+          - { label: Role, name: role, widget: string, required: false }
+          - { label: Short bio, name: bio, widget: text, required: false }
+          - { label: Biography (shown on the profile page), name: body, widget: markdown }
+          - label: Social links
+            name: social
+            widget: list
+            summary: "{{fields.icon}} — {{fields.link}}"
+            fields:
+              - { label: Link, name: link, widget: string }
+              - { label: Icon name, name: icon, widget: string, hint: "google-scholar, linkedin, orcid, researchgate, github, facebook, youtube, envelope (see data/icons.yaml)" }
+              - { label: Label, name: name, widget: string, required: false }
+          - label: Education (kept for reference)
+            name: education
+            widget: object
+            required: false
+            fields:
+              - label: Courses
+                name: courses
+                widget: list
+                fields:
+                  - { label: Course, name: course, widget: string }
+                  - { label: Institution, name: institution, widget: string }
+                  - { label: Year, name: year, widget: number, value_type: int, required: false }
+          - { label: Interests (kept for reference), name: interests, widget: list, required: false }
+          - { label: Affiliation, name: affiliation, widget: string, required: false }
+          - { label: Page layout, name: layout, widget: hidden, default: profile }
+          - { label: CV data folder, name: cv, widget: hidden, default: sanjeeb-bhattarai }
+          - label: Top banner
+            name: hero
+            widget: object
+            fields:
+              - { label: Small label, name: eyebrow, widget: string }
+              - { label: "Fixed words (e.g. I'm a)", name: prefix, widget: string }
+              - { label: Words that take turns, name: words, widget: list }
+              - { label: Milliseconds per word, name: interval, widget: number, value_type: int, default: 2400 }
+              - { label: Text under the headline, name: lede, widget: text }
+              - { label: Button, name: button, widget: object, fields: [ { label: Text, name: text, widget: string }, { label: Link, name: url, widget: string } ] }
+          - label: Sections
+            name: sections
+            widget: object
+            fields:
+              - label: Projects section
+                name: projects
+                widget: object
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: Subtitle, name: subtitle, widget: string, required: false }
+                  - label: Filter buttons
+                    name: filters
+                    widget: list
+                    hint: 'Use tag "*" for the "All" button. Other tags must match tags used on projects.'
+                    fields:
+                      - { label: Button label, name: name, widget: string }
+                      - { label: Tag, name: tag, widget: string }
+              - { label: Talks section, name: talks, widget: object, fields: [ { label: Title, name: title, widget: string }, { label: Number shown, name: count, widget: number, value_type: int } ] }
+              - { label: Publications section, name: publications, widget: object, fields: [ { label: Title, name: title, widget: string }, { label: Number shown, name: count, widget: number, value_type: int } ] }
+          - label: Sub-menu under the main header
+            name: subnav
+            widget: object
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Small line, name: subtitle, widget: string, required: false }
+              - label: Links
+                name: items
+                widget: list
+                fields: [ { label: Text, name: name, widget: string }, { label: "Link (#section or address)", name: url, widget: string } ]
+
+      - name: about
+        label: "About: qualifications, interests, skills"
+        file: data/cv/sanjeeb-bhattarai/about.yaml
+        fields:
+          - { label: Section title, name: title, widget: string }
+          - label: Academic qualifications
+            name: qualifications
+            widget: list
+            summary: "{{fields.degree}}"
+            fields:
+              - { label: Degree, name: degree, widget: string }
+              - { label: Details, name: details, widget: text }
+          - label: Interests
+            name: interests
+            widget: list
+            summary: "{{fields.text}}"
+            fields:
+              - { label: Text, name: text, widget: string }
+              - { label: Icon, name: icon, widget: string, hint: "Icon name from data/icons.yaml, e.g. tree, seedling, database, globe, mountain" }
+          - label: Skills
+            name: skills
+            widget: list
+            summary: "{{fields.name}} ({{fields.percent}}%)"
+            fields:
+              - { label: Skill, name: name, widget: string }
+              - { label: Icon, name: icon, widget: string }
+              - { label: Level (%), name: percent, widget: number, value_type: int, min: 0, max: 100 }
+
+      - name: experience
+        label: "Experience"
+        file: data/cv/sanjeeb-bhattarai/experience.yaml
+        fields:
+          - { label: Section title, name: title, widget: string }
+          - { label: Date format, name: date_format, widget: hidden, default: "Jan 2006" }
+          - label: Positions (top = shown first)
+            name: items
+            widget: list
+            summary: "{{fields.title}} — {{fields.company}}"
+            fields:
+              - { label: Job title, name: title, widget: string }
+              - { label: Organisation, name: company, widget: string }
+              - { label: Organisation website, name: company_url, widget: string, required: false }
+              - { label: Location, name: location, widget: string, required: false }
+              - { label: Start date, name: date_start, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: End date (leave empty if current), name: date_end, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: false, default: "" }
+              - { label: Description, name: description, widget: markdown, required: false }
+
+      - name: accomplishments
+        label: "Accomplishments"
+        file: data/cv/sanjeeb-bhattarai/accomplishments.yaml
+        fields:
+          - { label: Section title, name: title, widget: string }
+          - { label: Date format, name: date_format, widget: hidden, default: "Jan 2006" }
+          - label: Items (top = shown first)
+            name: items
+            widget: list
+            summary: "{{fields.date_start}} — {{fields.title}}"
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Organisation, name: organization, widget: string }
+              - { label: Organisation website, name: organization_url, widget: string, required: false }
+              - { label: Course / programme link, name: url, widget: string, required: false }
+              - { label: Certificate link, name: certificate_url, widget: string, required: false }
+              - { label: Start date, name: date_start, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+              - { label: End date (optional), name: date_end, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false, required: false, default: "" }
+              - { label: Place / note, name: description, widget: string, required: false }
+
+      - name: contact
+        label: "Contact"
+        file: data/cv/sanjeeb-bhattarai/contact.yaml
+        fields:
+          - { label: Section title, name: title, widget: string }
+          - { label: Intro text, name: subtitle, widget: text, required: false }
+          - { label: Show contact form, name: email_form, widget: boolean, default: true }
+          - { label: "Form service URL (e.g. https://formspree.io/f/xxxx); empty hides the form", name: form_endpoint, widget: string, required: false }
+          - { label: Email (leave empty to keep it off the site), name: email, widget: string, required: false }
+          - { label: WhatsApp username (without @), name: whatsapp, widget: string, required: false }
+          - label: Address
+            name: address
+            widget: object
+            fields:
+              - { label: Street / Institution, name: street, widget: string }
+              - { label: City, name: city, widget: string }
+              - { label: Region, name: region, widget: string }
+              - { label: Postcode, name: postcode, widget: string }
+              - { label: Country, name: country, widget: string }
+          - { label: Directions, name: directions, widget: string, required: false }
+          - { label: Map latitude, name: map_latitude, widget: number, value_type: float, required: false }
+          - { label: Map longitude, name: map_longitude, widget: number, value_type: float, required: false }
+
+  # ------------------------------------------------------------------
+  #  PUBLICATIONS
+  # ------------------------------------------------------------------
+  - name: publications
+    label: Publications
+    label_singular: Publication
+    folder: content/en/authors/sanjeeb-bhattarai/publications
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    slug: "{{fields.title}}"
+    summary: "{{year}} — {{title}}"
+    sortable_fields: [date, title]
+    editor: { preview: false }
+    view_filters:
+      - { label: Journal articles, field: publication_types, pattern: "2" }
+    fields:
+      - { label: Title, name: title, widget: string }
+      - label: Authors
+        name: authors
+        widget: list
+        hint: 'Separate authors with commas. Write "admin" for yourself (shown as your name in bold).'
+        default: [admin]
+      - { label: Publication date, name: date, widget: datetime, format: "YYYY-MM-DDT00:00:00[Z]", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: Publish on site from, name: publishDate, widget: datetime, format: "YYYY-MM-DDT00:00:00[Z]", date_format: "YYYY-MM-DD", time_format: false, required: false }
+      - label: Publication type
+        name: publication_types
+        widget: select
+        multiple: true
+        default: ["2"]
+        options:
+          - { label: "Journal article", value: "2" }
+          - { label: "Conference paper", value: "1" }
+          - { label: "Preprint", value: "3" }
+          - { label: "Report", value: "4" }
+          - { label: "Book / Report", value: "5" }
+          - { label: "Book section", value: "6" }
+          - { label: "Thesis", value: "7" }
+          - { label: "Uncategorized", value: "0" }
+      - { label: "Journal / venue (Markdown, e.g. *Banko Janakari, 31(2)* (3-12))", name: publication, widget: string, required: false }
+      - { label: Short venue, name: publication_short, widget: string, required: false }
+      - { label: DOI (without https://doi.org/), name: doi, widget: string, required: false }
+      - { label: Summary (one sentence), name: summary, widget: text, required: false }
+      - { label: Abstract, name: abstract, widget: text, required: false }
+      - { label: Tags / keywords, name: tags, widget: list, required: false }
+      - { label: Featured, name: featured, widget: boolean, default: false, required: false }
+      - { label: PDF link, name: url_pdf, widget: string, required: false }
+      - { label: Source / publisher link, name: url_source, widget: string, required: false }
+      - { label: Code link, name: url_code, widget: string, required: false }
+      - { label: Dataset link, name: url_dataset, widget: string, required: false }
+      - { label: Poster link, name: url_poster, widget: string, required: false }
+      - { label: Slides link, name: url_slides, widget: string, required: false }
+      - { label: Video link, name: url_video, widget: string, required: false }
+      - { label: Project link, name: url_project, widget: string, required: false }
+      - { label: Related projects, name: projects, widget: list, required: false }
+      - label: Featured image
+        name: image
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { label: "Image (or put a file called featured.jpg in the folder)", name: filename, widget: image, required: false, choose_url: false }
+          - { label: Caption, name: caption, widget: string, required: false }
+          - { label: Focal point, name: focal_point, widget: string, required: false }
+          - { label: Preview only, name: preview_only, widget: boolean, required: false, default: false }
+      - { label: Extra notes (optional), name: body, widget: markdown, required: false }
+
+  # ------------------------------------------------------------------
+  #  TALKS
+  # ------------------------------------------------------------------
+  - name: talks
+    label: Talks
+    label_singular: Talk
+    folder: content/en/authors/sanjeeb-bhattarai/talks
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    slug: "{{fields.title}}"
+    summary: "{{year}} — {{title}}"
+    sortable_fields: [date, title]
+    editor: { preview: false }
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Event name, name: event, widget: string }
+      - { label: Event website, name: event_url, widget: string, required: false }
+      - { label: Start date, name: date, widget: datetime, format: "YYYY-MM-DDTHH:mm:ss[Z]", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: End date, name: date_end, widget: datetime, format: "YYYY-MM-DDTHH:mm:ss[Z]", date_format: "YYYY-MM-DD", time_format: false, required: false }
+      - { label: All-day event, name: all_day, widget: boolean, default: true, required: false }
+      - label: Location
+        name: address
+        widget: object
+        fields:
+          - { label: City, name: city, widget: string, required: false }
+          - { label: Country, name: country, widget: string, required: false }
+          - { label: Street, name: street, widget: hidden, default: "" }
+          - { label: Region, name: region, widget: hidden, default: "" }
+          - { label: Postcode, name: postcode, widget: hidden, default: "" }
+      - label: Authors
+        name: authors
+        widget: list
+        hint: 'Separate authors with commas. Write "admin" for yourself.'
+        default: [admin]
+      - { label: Summary, name: summary, widget: text, required: false }
+      - { label: Abstract, name: abstract, widget: text, required: false }
+      - { label: Tags, name: tags, widget: list, required: false }
+      - { label: Featured, name: featured, widget: boolean, default: false, required: false }
+      - { label: PDF link, name: url_pdf, widget: string, required: false }
+      - { label: Slides link, name: url_slides, widget: string, required: false }
+      - { label: Video link, name: url_video, widget: string, required: false }
+      - { label: Code link, name: url_code, widget: string, required: false }
+      - label: Featured image
+        name: image
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { label: "Image (or put a file called featured.jpg in the folder)", name: filename, widget: image, required: false, choose_url: false }
+          - { label: Caption, name: caption, widget: string, required: false }
+          - { label: Focal point, name: focal_point, widget: string, required: false }
+      - { label: Details (optional), name: body, widget: markdown, required: false }
+
+  # ------------------------------------------------------------------
+  #  PROJECTS
+  # ------------------------------------------------------------------
+  - name: projects
+    label: Projects
+    label_singular: Project
+    folder: content/en/authors/sanjeeb-bhattarai/projects
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    slug: "{{fields.title}}"
+    summary: "{{year}} — {{title}}"
+    sortable_fields: [date, title]
+    editor: { preview: false }
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Date, name: date, widget: datetime, format: "YYYY-MM-DDT00:00:00[Z]", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Tags, name: tags, widget: list, hint: "Use Research, Agroforestry or Conference so the About page filter buttons find it." }
+      - { label: External website, name: external_link, widget: string, required: false }
+      - { label: PDF link, name: url_pdf, widget: string, required: false }
+      - { label: Slides link, name: url_slides, widget: string, required: false }
+      - { label: Video link, name: url_video, widget: string, required: false }
+      - { label: Code link, name: url_code, widget: string, required: false }
+      - label: Featured image
+        name: image
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { label: "Image (or put a file called featured.jpg in the folder)", name: filename, widget: image, required: false, choose_url: false }
+          - { label: Caption, name: caption, widget: string, required: false }
+          - { label: Focal point, name: focal_point, widget: string, required: false }
+      - { label: Description, name: body, widget: markdown, required: false }

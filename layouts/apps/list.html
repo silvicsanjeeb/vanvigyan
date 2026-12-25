@@ -1,0 +1,12 @@
+{{ define "main" }}
+<div class="vv-container">
+ <header class="vv-page-head">
+  <p class="vv-eyebrow">{{ .Params.eyebrow | default (i18n "interactive") }}</p>
+  <h1 class="vv-page-head__title">{{ .Title }}</h1>
+  {{ with .Params.lede }}<p class="vv-page-head__lede">{{ . }}</p>{{ end }}
+ </header>
+ <div class="vv-grid">{{ range .Pages.ByWeight }}{{ partial "post-card.html" . }}{{ end }}</div>
+ {{ with .Content }}<div class="vv-prose" style="margin-top:var(--space-7)">{{ . }}</div>{{ end }}
+ <div class="vv-section--tight"></div>
+</div>
+{{ end }}

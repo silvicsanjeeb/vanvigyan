@@ -1,0 +1,33 @@
+{{ define "main" }}
+<article>
+ <header class="vv-page-head" style="padding-bottom:var(--space-5)">
+  <div class="vv-container">
+   <p class="vv-eyebrow">{{ .Params.category | default (i18n "interactive") }}</p>
+   <h1 class="vv-page-head__title">{{ .Title }}</h1>
+   {{ with .Params.lede | default .Params.summary }}<p class="vv-page-head__lede">{{ . | markdownify }}</p>{{ end }}
+   {{- /* developed_by (optional, Markdown): a full credit line shown instead of the author name */}}
+   <div class="vv-byline" style="margin-top:var(--space-4)"><span class="vv-byline__name">{{ with .Params.developed_by }}{{ . | markdownify }}{{ else }}{{ partial "author-names.html" . }}{{ end }}</span></div>
+   {{ partial "keywords.html" . }}
+   {{- with .Params.link }}
+   <p style="margin-top:var(--space-5)"><a class="vv-btn vv-btn--primary" href="{{ . | relURL }}">{{ $.Params.cta | default (i18n "open_app") }} {{ partial "icon.html" "arrow-right" }}</a></p>
+   {{- end }}
+  </div>
+ </header>
+ <div class="vv-container vv-app-page">
+  {{- with .Params.embed }}
+  {{- /* An app on another website (e.g. a Google Earth Engine app) is framed directly;
+         an app copied into /embed/<name>/ by build.sh is framed via its app.html */}}
+  {{- $ext := hasPrefix . "http" }}
+  {{- $src := cond $ext . (printf "%sapp.html" (. | relURL)) }}
+  {{- $open := cond $ext . (. | relURL) }}
+  {{ partial "app-embed.html" (dict "src" $src "open" $open "title" $.Title "credit" $.Params.credit "coords" $.Params.coords "tall" true "icon" ($.Params.icon | default "layers")) }}
+  {{- end }}
+  {{- with partial "featured.html" . }}{{ if not $.Params.embed }}{{ $i := .Resize "1440x webp q80" }}
+  <figure class="vv-cover vv-wide" style="margin:0"><a href="{{ $.Params.link | relURL }}"><img src="{{ $i.RelPermalink }}" width="{{ $i.Width }}" height="{{ $i.Height }}" alt="{{ $.Title }}"></a></figure>
+  {{- end }}{{ end }}
+  {{ with .Content }}<div class="vv-prose" style="margin-top:var(--space-7)">{{ . }}</div>{{ end }}
+  {{ partial "author-cards.html" . }}
+  <p class="vv-back"><a class="vv-btn vv-btn--ghost" href="{{ .Parent.RelPermalink }}">{{ partial "icon.html" "arrow-left" }} {{ .Parent.Title }}</a></p>
+ </div>
+</article>
+{{ end }}

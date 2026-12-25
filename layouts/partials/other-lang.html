@@ -1,0 +1,6 @@
+{{- /* Returns the same page in the other language (or that language's home page). */ -}}
+{{- $other := cond (eq site.Language.Lang "en") "ne" "en" -}}
+{{- $target := false -}}
+{{- range .AllTranslations -}}{{- if eq .Language.Lang $other -}}{{- $target = . -}}{{- end -}}{{- end -}}
+{{- if not $target -}}{{- range site.Home.AllTranslations -}}{{- if eq .Language.Lang $other -}}{{- $target = . -}}{{- end -}}{{- end -}}{{- end -}}
+{{- return $target -}}

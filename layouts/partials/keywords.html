@@ -1,0 +1,7 @@
+{{- /* The page's keywords as #hashtag links. Pass the page. Each article, resource and app should have exactly 3. */ -}}
+{{- if and (in (slice "articles" "resources" "apps") .Section) .IsPage (ne (len (.Params.keywords | default slice)) 3) -}}
+{{- warnf "%s has %d keywords; please give it exactly 3." .File.Path (len (.Params.keywords | default slice)) -}}
+{{- end -}}
+{{- with .GetTerms "keywords" }}
+<div class="vv-tags vv-keywords" aria-label="{{ i18n "keywords" }}">{{ range . }}<a class="vv-tag" href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}</div>
+{{- end -}}

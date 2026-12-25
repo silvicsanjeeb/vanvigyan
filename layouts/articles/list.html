@@ -1,0 +1,22 @@
+{{ define "main" }}
+<div class="vv-container">
+ <header class="vv-page-head">
+  <p class="vv-eyebrow">{{ .Params.eyebrow | default site.Params.tagline }}</p>
+  <h1 class="vv-page-head__title">{{ .Title }}</h1>
+  {{ with .Params.lede }}<p class="vv-page-head__lede">{{ . }}</p>{{ end }}
+ </header>
+ {{- with site.Taxonomies.keywords }}
+ <nav class="vv-tags vv-tags--filter" aria-label="{{ i18n "keywords" }}">
+  <a class="vv-tag" href="{{ "articles/" | relLangURL }}" aria-current="true">{{ i18n "all" }}</a>
+  {{- range .ByCount }}{{ $articles := where .Pages "Section" "articles" }}{{ if $articles }}<a class="vv-tag" href="{{ .Page.RelPermalink }}">#{{ .Page.Title }}</a>{{ end }}{{ end }}
+ </nav>
+ {{- end }}
+ {{- $p := .Paginate .Pages.ByDate.Reverse }}
+ {{- if $p.Pages }}
+ <div class="vv-grid">{{ range $p.Pages }}{{ partial "post-card.html" . }}{{ end }}</div>
+ {{- else }}<p class="vv-empty">{{ i18n "no_articles" }}</p>{{ end }}
+ {{ partial "pager.html" $p }}
+ <div class="vv-section--tight"></div>
+ {{ with .Content }}<div class="vv-prose">{{ . }}</div>{{ end }}
+</div>
+{{ end }}

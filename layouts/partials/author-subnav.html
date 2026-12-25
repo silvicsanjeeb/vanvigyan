@@ -1,0 +1,21 @@
+{{- /* Sub-menu of an author's profile (same style as Silvics' own bar). Items: the author's _index.md -> subnav.
+       Works on the profile page and on the publication / talk / project pages inside it. */ -}}
+{{- $author := partial "author-of.html" . -}}
+{{- with $author -}}{{- with .Params.subnav -}}
+{{- $base := $author.RelPermalink -}}
+{{- $cur := "" -}}{{- if ne $.RelPermalink $base }}{{ $cur = printf "#%s" $.Type }}{{ end -}}
+<nav class="vv-subnav" aria-label="{{ $author.Title }}" data-pagefind-ignore="all">
+ <div class="vv-container vv-subnav__inner">
+  <a class="vv-subnav__brand" href="{{ $base }}">
+   {{- with $author.Resources.GetMatch "avatar*" }}{{ $i := .Fill "64x64 Center webp q80" }}<img src="{{ $i.RelPermalink }}" width="32" height="32" alt="">{{ end }}
+   <span><b>{{ .title | default $author.Title }}</b>{{ with .subtitle }}<small>{{ . }}</small>{{ end }}</span>
+  </a>
+  <div class="vv-subnav__links">
+   {{- range .items }}
+   {{- $href := cond (hasPrefix .url "#") (printf "%s%s" $base .url) .url }}
+   <a href="{{ $href }}" data-spy="{{ .url }}"{{ if eq .url $cur }} aria-current="page"{{ end }}>{{ .name }}</a>
+   {{- end }}
+  </div>
+ </div>
+</nav>
+{{- end -}}{{- end -}}

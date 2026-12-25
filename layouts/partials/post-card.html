@@ -1,0 +1,22 @@
+{{- /* PostCard (VanVigyan design system) — used for articles and apps */ -}}
+{{- $img := partial "featured.html" . -}}
+{{- $isApp := in (slice "apps" "resources") .Section -}}
+{{- $href := .RelPermalink -}}
+{{- $tags := .Params.keywords | default (.Params.tags | default slice) -}}
+<a class="vv-card" href="{{ $href }}" data-tags="{{ delimit $tags "," }}">
+ {{- if $img }}{{ $t := $img.Fill "640x360 smart webp q78" }}
+ <div class="vv-card__media"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy"></div>
+ {{- else }}
+ <div class="vv-card__media vv-card__media--contour vv-contour{{ if $isApp }} vv-card__media--forest vv-contour--forest{{ end }}">{{ partial "icon.html" (.Params.icon | default (cond $isApp (cond (eq .Section "apps") "layers" "book") "tree")) }}</div>
+ {{- end }}
+ <div class="vv-card__body">
+  <p class="vv-eyebrow">{{ if $isApp }}{{ .Params.category | default (cond (eq .Section "apps") (i18n "interactive") (i18n "resources")) }}{{ else }}{{ index $tags 0 | default (i18n "latest_articles") }}{{ end }}</p>
+  <h3 class="vv-card__title">{{ .Title }}</h3>
+  {{ with .Summary | default .Description }}<p class="vv-card__excerpt">{{ . | plainify | truncate 170 }}</p>{{ end }}
+  <div class="vv-card__meta vv-meta">
+   {{- with partial "page-authors.html" . }}<span class="vv-card__by">{{ range $i, $a := . }}{{ if $i }}, {{ end }}{{ $a.Title }}{{ end }}</span>{{ end }}
+   {{- if $isApp }}<span class="vv-card__cta">{{ .Params.cta | default (cond (eq .Section "apps") (i18n "open_app") (i18n "open")) }} {{ partial "icon.html" (dict "name" "arrow-right" "size" 16) }}</span>
+   {{- else }}<span>{{ .Date | time.Format ":date_medium" }}</span><span>· {{ partial "reading-time.html" . }} {{ i18n "min_read" }}</span>{{ end }}
+  </div>
+ </div>
+</a>

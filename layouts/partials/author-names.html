@@ -1,0 +1,5 @@
+{{- /* "Name, Name & Name" linked to the author pages. Pass the page. */ -}}
+{{- $list := partial "page-authors.html" . -}}
+{{- $n := len $list -}}
+{{- range $i, $a := $list -}}{{ if gt $i 0 }}{{ if eq (add $i 1) $n }} &amp; {{ else }}, {{ end }}{{ end }}<a href="{{ $a.RelPermalink }}">{{ $a.Title }}</a>{{- end -}}
+{{- if not $list }}{{ site.Params.author }}{{ end -}}

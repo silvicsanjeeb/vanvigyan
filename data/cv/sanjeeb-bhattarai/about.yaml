@@ -1,0 +1,42 @@
+# About section: qualifications, interests and skills.
+# Icons: names from https://fontawesome.com/search?o=r&m=free (e.g. tree, seedling, database)
+title: Profile
+qualifications:
+- degree: MSc Sustainable Tropical Forestry (SUTROFOR)
+  details: Double degrees offered jointly by Bangor University, UK and Copenhagen University, Denmark (EU's Erasmus Mundus Scholarship)
+- degree: PG-Diploma
+  details: Remote Sensing and GIS (UN CSSTEAP Scholarship), Indian Institute of Remote Sensing (IIRS), Dehradun, India
+- degree: BSc Forestry
+  details: Institute of Forstry (IoF), Pokhara, Tribhuvan University (TU), Nepal
+- degree: Provisional Certificate Level (PCL) Forestry
+  details: IoF, Hetauda
+interests:
+- icon: magnifying-glass
+  text: Design and implementation of integrated research projects
+- icon: database
+  text: Development of research tools, database management, data analysis and visualization
+- icon: person-hiking
+  text: Ecosystem Services
+- icon: seedling
+  text: Agroforestry
+- icon: mountain
+  text: Landscape Ecology
+- icon: tree
+  text: Sustainable Forest Management
+- icon: handshake
+  text: Participatory Natural Resources Management
+- icon: globe
+  text: Social-ecological Systems
+skills:
+- name: Project management & Facilitation
+  icon: list-check
+  icon_pack: fas
+  percent: 80
+- name: GIS & Spatial analysis
+  icon: map-location-dot
+  icon_pack: fas
+  percent: 85
+- name: Data science using R
+  icon: r-project
+  icon_pack: fab
+  percent: 90

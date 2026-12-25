@@ -1,0 +1,10 @@
+{{- /* Author list of a publication/talk. Pass (dict "page" . "list" .Params.authors).
+       "admin" stands for the author whose folder the item is in, shown in bold. */ -}}
+{{- $owner := site.Params.author -}}
+{{- with partial "author-of.html" .page }}{{ $owner = .Title }}{{ end -}}
+{{- $l := .list | default slice -}}
+{{- $n := len $l -}}
+{{- range $i, $a := $l -}}
+  {{- if gt $i 0 }}{{ if eq (add $i 1) $n }}, &amp; {{ else }}, {{ end }}{{ end -}}
+  {{- if eq $a "admin" }}<strong>{{ $owner }}</strong>{{ else }}{{ $a }}{{ end -}}
+{{- end -}}

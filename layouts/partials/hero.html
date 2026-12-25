@@ -1,0 +1,13 @@
+{{- /* Hero (VanVigyan design system). Text comes from the home page front matter (hero:). */ -}}
+{{- with .Params.hero -}}
+<section class="vv-hero vv-contour vv-contour--forest" aria-labelledby="vv-hero-title">
+ <img class="vv-hero__lockup" src="{{ "images/logos/vanvigyan-lockup-bilingual-on-dark.svg" | relURL }}" width="217" height="56" alt="VanVigyan · वन विज्ञान">
+ {{ with .eyebrow }}<p class="vv-eyebrow">{{ . }}</p>{{ end }}
+ <h1 class="vv-hero__title" id="vv-hero-title">{{ .title }}</h1>
+ {{ with .lede }}<p class="vv-hero__lede">{{ . }}</p>{{ end }}
+ <div class="vv-hero__actions">
+  {{ with .primary }}<a class="vv-btn vv-btn--on-forest" href="{{ .url | relLangURL }}">{{ .text }} {{ partial "icon.html" "arrow-right" }}</a>{{ end }}
+  {{ with .secondary }}<a class="vv-btn vv-btn--outline-on-forest" href="{{ .url | relLangURL }}">{{ .text }}</a>{{ end }}
+ </div>
+</section>
+{{- end -}}

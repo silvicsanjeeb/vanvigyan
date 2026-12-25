@@ -1,0 +1,6 @@
+{{- with partial "page-authors.html" . }}
+<section class="vv-about-authors" aria-label="{{ i18n "about_the_authors" }}">
+ <p class="vv-eyebrow">{{ i18n "about_the_authors" }}</p>
+ <div class="vv-author-grid">{{ range . }}{{ partial "author-card.html" . }}{{ end }}</div>
+</section>
+{{- end -}}

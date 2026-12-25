@@ -1,0 +1,173 @@
+# ------------------------------------------------------------------
+#  VanVigyan (vanvigyan.com) — site settings
+#  Day-to-day content is edited at https://vanvigyan.com/admin/
+#  (or by editing the Markdown/YAML files in content/ and data/).
+# ------------------------------------------------------------------
+baseURL = "https://vanvigyan.com/"
+title = "VanVigyan"
+copyright = "© {year}"
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = false
+enableRobotsTXT = true
+summaryLength = 30
+timeZone = "Asia/Kathmandu"
+ignoreFiles = ["\\.ipynb$", "\\.Rmd$", "\\.Rmarkdown$", "_cache$"]
+
+[params]
+  description = "Emerging technologies for forest science — for students and the public in Nepal, South Asia and beyond."
+  tagline = "Forest science & technology"
+  sharing_image = "images/logos/vanvigyan-icon-512.png"
+  author = "Sanjeeb Bhattarai"
+  date_format = "2 Jan 2006"
+  pub_date_format = "January 2006"
+  licence = "CC BY 4.0"
+  # Google Analytics ID (e.g. G-XXXXXXX). Leave empty to disable.
+  google_analytics = ""
+  # Social links (Follow icons) and the Share row are set in data/social.yaml
+
+# ---- Languages: English at /, Nepali at /ne/ ------------------------
+# A page that has no Nepali version yet is shown in English under /ne/
+# with a short notice (see [module] mounts below).
+[languages]
+  [languages.en]
+    languageCode = "en"
+    languageName = "EN"
+    weight = 1
+    [[languages.en.menus.main]]
+      identifier = "home"
+      name = "Home"
+      pageRef = "/"
+      weight = 10
+    [[languages.en.menus.main]]
+      identifier = "articles"
+      name = "Articles"
+      pageRef = "/articles"
+      weight = 20
+    [[languages.en.menus.main]]
+      identifier = "resources"
+      name = "Resources"
+      pageRef = "/resources"
+      weight = 25
+    [[languages.en.menus.main]]
+      identifier = "apps"
+      name = "Apps"
+      pageRef = "/apps"
+      weight = 30
+    [[languages.en.menus.main]]
+      identifier = "authors"
+      name = "Authors"
+      pageRef = "/authors"
+      weight = 35
+    [[languages.en.menus.main]]
+      identifier = "about"
+      name = "About"
+      pageRef = "/about"
+      weight = 40
+  [languages.ne]
+    languageCode = "ne"
+    languageName = "नेपाली"
+    title = "वन विज्ञान"
+    weight = 2
+    [languages.ne.params]
+      description = "वन विज्ञानमा उदीयमान प्रविधिहरू — नेपाल, दक्षिण एसिया र विश्वभरका विद्यार्थी तथा सर्वसाधारणका लागि।"
+      tagline = "वन विज्ञान र प्रविधि"
+    [[languages.ne.menus.main]]
+      identifier = "home"
+      name = "गृहपृष्ठ"
+      pageRef = "/"
+      weight = 10
+    [[languages.ne.menus.main]]
+      identifier = "articles"
+      name = "लेखहरू"
+      pageRef = "/articles"
+      weight = 20
+    [[languages.ne.menus.main]]
+      identifier = "resources"
+      name = "स्रोत सामग्री"
+      pageRef = "/resources"
+      weight = 25
+    [[languages.ne.menus.main]]
+      identifier = "apps"
+      name = "एप्स"
+      pageRef = "/apps"
+      weight = 30
+    [[languages.ne.menus.main]]
+      identifier = "authors"
+      name = "लेखकहरू"
+      pageRef = "/authors"
+      weight = 35
+    [[languages.ne.menus.main]]
+      identifier = "about"
+      name = "परिचय"
+      pageRef = "/about"
+      weight = 40
+
+# content/ne is read first; anything missing there is taken from content/en.
+[module]
+  [[module.mounts]]
+    source = "content/ne"
+    target = "content"
+    lang = "ne"
+  [[module.mounts]]
+    source = "content/en"
+    target = "content"
+    lang = "ne"
+  [[module.mounts]]
+    source = "content/en"
+    target = "content"
+    lang = "en"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "layouts"
+    target = "layouts"
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "data"
+    target = "data"
+  [[module.mounts]]
+    source = "i18n"
+    target = "i18n"
+
+[taxonomies]
+  keyword = "keywords"   # 3 keywords on every article, resource and app (shown as #hashtags)
+  tag = "tags"           # tags used on publications, talks and projects
+
+[permalinks]
+  [permalinks.page]
+    articles = "/articles/:slug/"
+  [permalinks.term]
+    keywords = "/keywords/:slug/"
+    tags = "/topics/:slug/"
+  [permalinks.taxonomy]
+    keywords = "/keywords/"
+    tags = "/topics/"
+
+[pagination]
+  pagerSize = 12
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = true   # allow HTML inside Markdown
+  [markup.highlight]
+    noClasses = false
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+
+[imaging]
+  resampleFilter = "lanczos"
+  quality = 80
+  anchor = "smart"
+
+[outputs]
+  home = ["HTML", "RSS"]
+  section = ["HTML", "RSS"]
+  taxonomy = ["HTML"]
+  term = ["HTML"]
+
+[sitemap]
+  changeFreq = "weekly"

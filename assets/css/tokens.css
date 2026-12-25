@@ -1,0 +1,107 @@
+/* VanVigyan — generated from tokens.json */
+:root, [data-theme="light"] {
+  --forest-deep: #12372a;
+  --canopy-green: #2f7a4f;
+  --charcoal-moss: #3b4a3f;
+  --lichen: #c7dca8;
+  --contour-amber: #9a5b12;
+  --river: #1f5f7a;
+  --surface-100: #f7f6f1;
+  --surface-200: #ffffff;
+  --surface-300: #eceae1;
+  --forest-panel: #12372a;
+  --ink: #16211b;
+  --ink-muted: #4f5b53;
+  --on-forest: #ffffff;
+  --on-forest-muted: #c7dca8;
+  --line: #d9d8cd;
+  --line-strong: #7f8a82;
+  --contour: rgba(18, 55, 42, 0.10);
+  --contour-on-forest: rgba(199, 220, 168, 0.16);
+  --action: var(--canopy-green);
+  --action-hover: #256541;
+  --on-action: #ffffff;
+  --focus-ring: var(--contour-amber);
+  --tag-bg: #e3eed3;
+  --tag-ink: #1f5636;
+  --note-bg: #e4eff4;
+  --tip-bg: #e3eed3;
+  --caution-bg: #f6ead8;
+  --shadow-card: 0 1px 2px rgba(18, 55, 42, 0.06), 0 8px 24px rgba(18, 55, 42, 0.06);
+  --shadow-raised: 0 12px 40px rgba(18, 55, 42, 0.14);
+}
+[data-theme="dark"] {
+  --forest-deep: #215440;
+  --canopy-green: #6cc08a;
+  --charcoal-moss: #b8c4bb;
+  --lichen: #c7dca8;
+  --contour-amber: #e0a24a;
+  --river: #6fb3cf;
+  --surface-100: #0e1813;
+  --surface-200: #15231c;
+  --surface-300: #1c2d24;
+  --forest-panel: #173d2e;
+  --ink: #eef1ea;
+  --ink-muted: #a9b5ac;
+  --on-forest: #eef1ea;
+  --on-forest-muted: #c7dca8;
+  --line: #2a3b31;
+  --line-strong: #64756a;
+  --contour: rgba(199, 220, 168, 0.09);
+  --contour-on-forest: rgba(199, 220, 168, 0.14);
+  --action: var(--canopy-green);
+  --action-hover: #86cfa0;
+  --on-action: #0b1a12;
+  --focus-ring: var(--contour-amber);
+  --tag-bg: #1f3527;
+  --tag-ink: #b5dcbc;
+  --note-bg: #132a33;
+  --tip-bg: #1a3022;
+  --caution-bg: #33260f;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-raised: 0 12px 40px rgba(0, 0, 0, 0.55);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --measure: 68ch;
+  --content-width: 720px;
+  --wide-width: 1120px;
+  --header-height: 72px;
+  --bp-tablet: 768px;
+  --bp-desktop: 1100px;
+  --font-display: "Manrope", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-deva: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+}
+.display-xl { font-family: var(--font-display); font-size: 64px; line-height: 68px; font-weight: 800; letter-spacing: -0.02em; }
+.display-l { font-family: var(--font-display); font-size: 48px; line-height: 54px; font-weight: 800; letter-spacing: -0.015em; }
+.h1 { font-family: var(--font-display); font-size: 36px; line-height: 44px; font-weight: 700; letter-spacing: -0.01em; }
+.h2 { font-family: var(--font-display); font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -0.005em; }
+.h3 { font-family: var(--font-display); font-size: 22px; line-height: 30px; font-weight: 700; }
+.wordmark { font-family: var(--font-display); font-size: 18px; line-height: 22px; font-weight: 800; letter-spacing: 0.02em; }
+.lede { font-family: var(--font-sans); font-size: 20px; line-height: 32px; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 17px; line-height: 28px; font-weight: 400; }
+.body-small { font-family: var(--font-sans); font-size: 15px; line-height: 24px; font-weight: 400; }
+.label { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 600; }
+.caption { font-family: var(--font-sans); font-size: 13px; line-height: 20px; font-weight: 400; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; }
+.meta { font-family: var(--font-mono); font-size: 13px; line-height: 20px; font-weight: 400; }
+.code { font-family: var(--font-mono); font-size: 14px; line-height: 22px; font-weight: 400; }
+.data-value { font-family: var(--font-mono); font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -0.01em; }
+.deva-display { font-family: var(--font-deva); font-size: 40px; line-height: 60px; font-weight: 700; }
+.deva-heading { font-family: var(--font-deva); font-size: 26px; line-height: 40px; font-weight: 700; }
+.deva-body { font-family: var(--font-deva); font-size: 18px; line-height: 32px; font-weight: 400; }

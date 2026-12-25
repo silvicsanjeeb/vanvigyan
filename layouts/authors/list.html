@@ -1,0 +1,36 @@
+{{ define "main" }}
+{{- $root := site.GetPage "/authors" -}}
+{{- if eq .Path $root.Path }}
+{{/* ===== All authors ===== */}}
+<div class="vv-container">
+ <header class="vv-page-head">
+  <p class="vv-eyebrow">{{ .Params.eyebrow }}</p>
+  <h1 class="vv-page-head__title">{{ .Title }}</h1>
+  {{ with .Params.lede }}<p class="vv-page-head__lede">{{ . }}</p>{{ end }}
+ </header>
+ <div class="vv-author-grid">{{ range .Sections.ByWeight }}{{ partial "author-card.html" . }}{{ end }}</div>
+ {{ with .Content }}<div class="vv-prose" style="margin-top:var(--space-7)">{{ . }}</div>{{ end }}
+ <div class="vv-section--tight"></div>
+</div>
+{{- else }}
+{{/* ===== One author (simple profile; authors with "layout: profile" get the full CV page) ===== */}}
+{{- $mine := where (where site.RegularPages "Section" "in" (slice "articles" "resources" "apps")) "Params.authors" "intersect" (slice .File.ContentBaseName) }}
+<div class="vv-container">
+ <header class="vv-page-head vv-author-head">
+  {{- with .Resources.GetMatch "avatar*" }}{{ $i := .Fill "320x320 Center webp q80" }}<img src="{{ $i.RelPermalink }}" width="160" height="160" alt="">{{ end }}
+  <div>
+   <p class="vv-eyebrow">{{ i18n "author" }}</p>
+   <h1 class="vv-page-head__title">{{ .Title }}</h1>
+   {{ with .Params.role }}<p class="vv-page-head__lede">{{ . }}{{ with $.Params.affiliation }} · {{ . }}{{ end }}</p>{{ end }}
+   {{ with .Params.social }}<div class="vv-share__btns" style="margin-top:var(--space-4)">{{ range . }}<a class="vv-sharebtn vv-sharebtn--icon" href="{{ .link | safeURL }}"{{ if hasPrefix .link "http" }} target="_blank" rel="noopener"{{ end }} aria-label="{{ .name | default (.icon | humanize) }}">{{ partial "icon.html" .icon }}</a>{{ end }}</div>{{ end }}
+  </div>
+ </header>
+ <div class="vv-prose">{{ .Content }}</div>
+ {{- with $mine }}
+ <h2 class="vv-section__title" style="margin:var(--space-8) 0 var(--space-5)">{{ i18n "contributions_title" }}</h2>
+ <div class="vv-grid">{{ range .ByDate.Reverse }}{{ partial "post-card.html" . }}{{ end }}</div>
+ {{- end }}
+ <div class="vv-section--tight"></div>
+</div>
+{{- end }}
+{{ end }}

@@ -1,0 +1,21 @@
+# Contact section.
+title: Let's Connect.
+subtitle: I love learning, and sharing acquired knowledge. Feel free  to reach out by **email** or on **WhatsApp** to get in touch!
+email_form: true
+# Where the contact form sends messages. Cloudflare has no built-in form service, so use a free
+# form service such as https://formspree.io (create a form, paste its URL here, e.g.
+# https://formspree.io/f/abcdwxyz). While this is empty the form is hidden.
+form_endpoint: ""
+# Public contact email for the site (leave empty to hide)
+email: mail@vanvigyan.com
+# WhatsApp username shown under "Let's Connect" (without the @)
+whatsapp: vanvigyan
+address:
+  street: Institute of Forestry (IOF), Tribhuvan University (TU)
+  city: Hetauda
+  region: Makawanpur, Bagmati
+  postcode: '44100'
+  country: Nepal
+directions: Enter main building and take the stairs to Faculty Room on Floor 1
+map_latitude: 27.4205
+map_longitude: 85.0265

@@ -1,0 +1,20 @@
+{{- /* Builds css/vv-chrome.css: the same styles, scoped to .vv-chrome, for the Silvics pages
+       (they keep their own colours). Only built once, from the home page; tools/postbuild.py
+       reads its address from the <meta name="vv-chrome-css"> tag. */ -}}
+{{- if and .IsHome (eq site.Language.Lang "en") -}}
+{{- $t := (resources.Get "css/tokens.css").Content -}}
+{{- $t = replace $t "\n." "\n.vv-chrome ." -}}
+{{- $t = replace $t `:root, [data-theme="light"] {` `.vv-chrome, [data-theme="light"] .vv-chrome {` -}}
+{{- $t = replace $t `[data-theme="dark"] {` `[data-theme="dark"] .vv-chrome {` -}}
+{{- $t = replace $t ":root {" ".vv-chrome {" -}}
+{{- $c := (resources.Get "css/components.css").Content -}}
+{{- $c = replace $c "*, *::before, *::after {" ".vv-chrome, .vv-chrome *, .vv-chrome *::before, .vv-chrome *::after {" -}}
+{{- $c = replace $c "\nbody {" "\n.vv-chrome {" -}}
+{{- $c = replace $c "\n:lang(ne) {" "\n.vv-chrome :lang(ne) {" -}}
+{{- $c = replace $c "\na {" "\n.vv-chrome a {" -}}
+{{- $c = replace $c "\na:hover {" "\n.vv-chrome a:hover {" -}}
+{{- $c = replace $c "\n:focus-visible {" "\n.vv-chrome :focus-visible {" -}}
+{{- $parts := slice (resources.FromString "css/_chrome-tokens.css" $t) (resources.FromString "css/_chrome-components.css" $c) (resources.Get "css/site.css") (resources.Get "css/chrome.css") -}}
+{{- $chrome := $parts | resources.Concat "css/vv-chrome.css" | minify | fingerprint -}}
+<meta name="vv-chrome-css" content="{{ $chrome.RelPermalink }}">
+{{- end -}}

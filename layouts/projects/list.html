@@ -1,0 +1,8 @@
+{{ define "main" }}
+{{ partial "author-subnav.html" . }}
+<div class="vv-container">
+ <header class="vv-page-head">{{ with partial "author-of.html" . }}<p class="vv-eyebrow"><a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}<h1 class="vv-page-head__title">{{ i18n "projects" }}</h1></header>
+ <div class="vv-grid">{{ range .Pages.ByDate.Reverse }}{{ partial "project-card.html" . }}{{ end }}</div>
+ <div class="vv-section"></div>
+</div>
+{{ end }}

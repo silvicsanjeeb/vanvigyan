@@ -1,0 +1,14 @@
+/* Single-page layout: smooth scrolling between sections */
+html{scroll-behavior:smooth;scroll-padding-top:var(--hdr,120px)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+section.page{padding-top:8px;margin-bottom:28px}
+section.page + section.page{border-top:2px solid var(--line);padding-top:24px}
+section.species{border-top:1px dashed var(--line)!important}
+.nav a.on{font-weight:700}
+.sp-title{font-size:1.9rem;margin:0}
+.jump{line-height:2;font-size:.95rem}.jump a{white-space:nowrap;margin-right:8px}
+.totop{text-align:right;font-size:.9rem;margin-top:8px}
+.notice{font-size:.88rem;padding:8px 0 0}
+.dl-btn{display:inline-block;margin-top:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;text-decoration:none}
+#topbtn{position:fixed;right:18px;bottom:18px;z-index:20;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 14px;font-size:1rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none}
+@media (max-width:760px){.nav{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;max-width:100%}}

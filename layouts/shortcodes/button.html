@@ -1,0 +1,3 @@
+{{- /* {{< button href="/apps/" style="primary" >}}Explore apps{{< /button >}}
+   style: primary (default) | secondary | ghost */ -}}
+<a class="vv-btn vv-btn--{{ .Get "style" | default "primary" }}" href="{{ .Get "href" | relLangURL }}">{{ .Inner }}{{ if ne (.Get "arrow") "false" }} {{ partial "icon.html" "arrow-right" }}{{ end }}</a>

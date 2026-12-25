@@ -1,0 +1,19 @@
+{{- /* Link buttons for publications, talks and projects */ -}}
+{{- $p := . -}}
+{{- $l := slice -}}
+{{- with $p.Params.url_pdf }}{{ $l = $l | append (dict "u" . "i" "file" "t" "PDF") }}{{ end -}}
+{{- with $p.Resources.GetMatch "cite.bib" }}{{ $l = $l | append (dict "u" .RelPermalink "i" "quote" "t" "Cite" "d" true) }}{{ end -}}
+{{- with $p.Params.doi }}{{ $l = $l | append (dict "u" (printf "https://doi.org/%s" .) "i" "link" "t" "DOI") }}{{ end -}}
+{{- with $p.Params.url_source }}{{ $l = $l | append (dict "u" . "i" "external" "t" "Source") }}{{ end -}}
+{{- with $p.Params.url_code }}{{ $l = $l | append (dict "u" . "i" "code" "t" "Code") }}{{ end -}}
+{{- with $p.Params.url_dataset }}{{ $l = $l | append (dict "u" . "i" "database" "t" "Dataset") }}{{ end -}}
+{{- with $p.Params.url_poster }}{{ $l = $l | append (dict "u" . "i" "image" "t" "Poster") }}{{ end -}}
+{{- with $p.Params.url_slides }}{{ $l = $l | append (dict "u" . "i" "slides" "t" "Slides") }}{{ end -}}
+{{- with $p.Params.url_video }}{{ $l = $l | append (dict "u" . "i" "video" "t" "Video") }}{{ end -}}
+{{- with $p.Params.url_project }}{{ $l = $l | append (dict "u" . "i" "project" "t" "Project") }}{{ end -}}
+{{- with $p.Params.event_url }}{{ $l = $l | append (dict "u" . "i" "calendar" "t" "Event") }}{{ end -}}
+{{- with $p.Params.external_link }}{{ $l = $l | append (dict "u" . "i" "external" "t" "Website") }}{{ end -}}
+{{- range $p.Params.links }}{{ $l = $l | append (dict "u" .url "i" (.icon | default "link") "t" .name) }}{{ end -}}
+{{- with $l }}
+<div class="vv-links">{{ range . }}<a href="{{ .u | safeURL }}"{{ if .d }} download{{ else if hasPrefix .u "http" }} target="_blank" rel="noopener"{{ end }}>{{ partial "icon.html" (dict "name" .i "size" 15) }}{{ .t }}</a>{{ end }}</div>
+{{- end }}

@@ -1,0 +1,23 @@
+# Cloudflare Pages redirects (old addresses -> new). One rule per line: from  to  status
+# Old sbhattarai.com.np paths
+/kankali              /apps/kankali/      301
+/kankali/*            /apps/kankali/      301
+/iofhc-map            /apps/iofhc-map/    301
+/iofhc-map/*          /apps/iofhc-map/    301
+# Silvics page moved from Apps to Resources
+/apps/silvics/*       /resources/silvics/ 301
+# Old sanjeeb.name.np paths (that site is now the author page /authors/sanjeeb-bhattarai/)
+/publications/*       /authors/sanjeeb-bhattarai/publications/:splat   301
+/publication/*        /authors/sanjeeb-bhattarai/publications/:splat   301
+/talks/*              /authors/sanjeeb-bhattarai/talks/:splat          301
+/talk/*               /authors/sanjeeb-bhattarai/talks/:splat          301
+/event/*              /authors/sanjeeb-bhattarai/talks/:splat          301
+/projects/*           /authors/sanjeeb-bhattarai/projects/:splat       301
+/project/*            /authors/sanjeeb-bhattarai/projects/:splat       301
+/tag/*                /topics/:splat               301
+/author/*             /authors/                    301
+/contact              /authors/sanjeeb-bhattarai/#contact   301
+# The personal pages used to be under /about/ (now the About VanVigyan page)
+/about/publications/*  /authors/sanjeeb-bhattarai/publications/:splat  301
+/about/talks/*         /authors/sanjeeb-bhattarai/talks/:splat         301
+/about/projects/*      /authors/sanjeeb-bhattarai/projects/:splat      301

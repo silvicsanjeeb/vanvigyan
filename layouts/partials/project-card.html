@@ -1,0 +1,13 @@
+{{- $img := partial "featured.html" . -}}
+{{- $tags := .Params.tags | default slice -}}
+<a class="vv-card" href="{{ .RelPermalink }}" data-tags="{{ delimit $tags "," }}">
+ {{- if $img }}{{ $t := $img.Fill "640x360 smart webp q76" }}
+ <div class="vv-card__media"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy"></div>
+ {{- else }}<div class="vv-card__media vv-card__media--contour vv-contour">{{ partial "icon.html" "project" }}</div>{{ end }}
+ <div class="vv-card__body">
+  <p class="vv-eyebrow">{{ delimit $tags " · " }}</p>
+  <h3 class="vv-card__title">{{ .Title }}</h3>
+  {{ with .Params.summary }}<p class="vv-card__excerpt">{{ . | plainify | truncate 160 }}</p>{{ end }}
+  <div class="vv-card__meta vv-meta"><span>{{ .Date.Format "Jan 2006" }}</span></div>
+ </div>
+</a>
