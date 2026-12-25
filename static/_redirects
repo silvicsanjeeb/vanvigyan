@@ -7,6 +7,22 @@
 # Silvics page moved from Apps to Resources
 /apps/silvics/*       /resources/silvics/ 301
 # Old sanjeeb.name.np paths (that site is now the author page /authors/sanjeeb-bhattarai/)
+# Old sanjeeb.name.np list pages -> the matching section of the author profile
+/publication          /authors/sanjeeb-bhattarai/#publications   301
+/publication/         /authors/sanjeeb-bhattarai/#publications   301
+/publications         /authors/sanjeeb-bhattarai/#publications   301
+/publications/        /authors/sanjeeb-bhattarai/#publications   301
+/talk                 /authors/sanjeeb-bhattarai/#talks          301
+/talk/                /authors/sanjeeb-bhattarai/#talks          301
+/talks                /authors/sanjeeb-bhattarai/#talks          301
+/talks/               /authors/sanjeeb-bhattarai/#talks          301
+/event                /authors/sanjeeb-bhattarai/#talks          301
+/event/               /authors/sanjeeb-bhattarai/#talks          301
+/project              /authors/sanjeeb-bhattarai/#projects       301
+/project/             /authors/sanjeeb-bhattarai/#projects       301
+/projects             /authors/sanjeeb-bhattarai/#projects       301
+/projects/            /authors/sanjeeb-bhattarai/#projects       301
+# Old sanjeeb.name.np single pages -> the same page on the author profile
 /publications/*       /authors/sanjeeb-bhattarai/publications/:splat   301
 /publication/*        /authors/sanjeeb-bhattarai/publications/:splat   301
 /talks/*              /authors/sanjeeb-bhattarai/talks/:splat          301
@@ -18,6 +34,12 @@
 /author/*             /authors/                    301
 /contact              /authors/sanjeeb-bhattarai/#contact   301
 # The personal pages used to be under /about/ (now the About VanVigyan page)
+/about/publications    /authors/sanjeeb-bhattarai/#publications  301
+/about/publications/   /authors/sanjeeb-bhattarai/#publications  301
+/about/talks           /authors/sanjeeb-bhattarai/#talks         301
+/about/talks/          /authors/sanjeeb-bhattarai/#talks         301
+/about/projects        /authors/sanjeeb-bhattarai/#projects      301
+/about/projects/       /authors/sanjeeb-bhattarai/#projects      301
 /about/publications/*  /authors/sanjeeb-bhattarai/publications/:splat  301
 /about/talks/*         /authors/sanjeeb-bhattarai/talks/:splat         301
 /about/projects/*      /authors/sanjeeb-bhattarai/projects/:splat      301

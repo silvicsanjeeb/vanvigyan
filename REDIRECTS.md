@@ -19,6 +19,9 @@ Rule 1 — home page:
 Rule 2 — everything else:
 - If: Hostname is `sanjeeb.name.np` or `www.sanjeeb.name.np`
 - Then: **Dynamic** `concat("https://vanvigyan.com", http.request.uri.path)` · 301
-  (`/publications/…`, `/talks/…`, `/projects/…` are forwarded to `/authors/sanjeeb-bhattarai/…` by `_redirects`.)
+  Then `static/_redirects` finishes the job:
+  - list pages `/publication/`, `/publications/`, `/talk/`, `/talks/`, `/event/`, `/project/`, `/projects/` → the matching section of the profile (`/authors/sanjeeb-bhattarai/#publications`, `#talks`, `#projects`);
+  - single pages such as `/publication/agee/` → the same item, e.g. `/authors/sanjeeb-bhattarai/publications/agee/`;
+  - links to sections of the old home page (e.g. `sanjeeb.name.np/#publications`) keep their `#…` part, so they land on the same section of the profile.
 
 The GitHub Pages copies (`vanvigyan.github.io/kankali`, `iofhc.github.io`) can stay as they are — the site loads them at build time.
