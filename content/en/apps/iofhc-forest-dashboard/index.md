@@ -4,16 +4,16 @@ weight: 1
 category: Forest inventory
 icon: tree
 summary: Interactive summary of the IoF Hetauda Campus private forest — volume, basal area, DBH classes, species and diversity across eight blocks, from a complete count of 13,667 trees.
-developed_by: "Developed by Sanjeeb Bhattarai &lt;[vanvigyan.com](https://vanvigyan.com)&gt; on behalf of IoF-HC &lt;[hc.tu.edu.np](https://hc.tu.edu.np)&gt;"
-embed: /embed/iofhc-forest-dashboard/
-coords: Hetauda · 8 blocks · 76 ha
-credit: "Data: IoF-HC private forest enumeration, 2025 (draft) · Maps © OpenStreetMap contributors, Esri"
+developed_by: Developed by [Sanjeeb Bhattarai](https://vanvigyan.com) on behalf of [IoF-HC](https://hc.tu.edu.np)
 authors:
   - sanjeeb-bhattarai
 keywords:
   - IoF Hetauda Campus
   - Forest Inventory
   - Data Visualization
+embed: /embed/iofhc-forest-dashboard/
+coords: Hetauda · 8 blocks · about 76 ha
+credit: 'Data: Collected for IoF-HC Private Forest Registration, 2025 · Maps © OpenStreetMap contributors, Esri'
 ---
 
 The dashboard summarises the private forest of the Institute of Forestry, Hetauda Campus (IoF-HC), Tribhuvan University. Every tree of 10 cm DBH or more was counted: 13,667 trees with a total volume of about 13,505 m³, in eight blocks (A–H) covering 76 ha.
