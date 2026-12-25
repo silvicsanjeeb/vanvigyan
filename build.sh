@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # =====================================================================
-#  Build script for vanvigyan.com  (Cloudflare Pages)
-#    Cloudflare Pages -> Settings -> Build:
+#  Build script for vanvigyan.com  (Cloudflare Workers)
+#    Cloudflare -> Workers & Pages -> vanvigyan -> Settings -> Build:
 #      Build command:     bash build.sh
-#      Output directory:  public
-#      Environment variable:  HUGO_VERSION = 0.140.2
+#      Deploy command:    npx wrangler deploy   (publishes public/, see wrangler.jsonc)
+#      Build variable:    HUGO_VERSION = 0.165.0
 #  Steps: Hugo site -> two apps from GitHub (shown in frames on /apps/...)
 #         -> tools/postbuild.py (Silvics header/footer, backup search index)
 #         -> Pagefind search index.

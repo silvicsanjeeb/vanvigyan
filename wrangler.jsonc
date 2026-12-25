@@ -1,0 +1,10 @@
+{
+  // Tells Cloudflare Workers to publish the finished site in public/ (made by build.sh)
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "vanvigyan",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}

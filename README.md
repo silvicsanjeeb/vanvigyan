@@ -58,17 +58,17 @@ Anything not yet in `content/ne/` is shown in English under `/ne/` with a short 
 
 ## Build
 
-`build.sh` (used by Cloudflare Pages) runs Hugo, downloads Kankali and the IOF-HC map from GitHub into `/embed/…`, adds the header/footer to Silvics (`tools/postbuild.py`) and makes the search index (Pagefind).
+`build.sh` (used by Cloudflare) runs Hugo, downloads Kankali and the IOF-HC map from GitHub into `/embed/…`, adds the header/footer to Silvics (`tools/postbuild.py`) and makes the search index (Pagefind).
 
 On your PC: `hugo server` (Kankali, the IOF-HC map and search only work after `bash build.sh`; the IoF-HC forest dashboard works straight away).
 
 ## Setting up (once)
 
 1. **New GitHub repository** `sanjeebingit/vanvigyan` (or any name) — upload the contents of this folder.
-2. **Cloudflare Pages** → Create project → connect the repository.
-   Build command `bash build.sh` · Output directory `public` · Environment variable `HUGO_VERSION` = `0.140.2`.
-3. **Custom domain**: Pages project → Custom domains → add `vanvigyan.com` and `www.vanvigyan.com`.
+2. **Cloudflare Workers** → Workers & Pages → Create application → connect the repository. Then Settings → Build:
+   Build command `bash build.sh` · Deploy command `npx wrangler deploy` · Build variable `HUGO_VERSION` = `0.165.0`. The folder to publish is set in `wrangler.jsonc`.
+3. **Custom domain**: the Worker → Settings → Domains & Routes → Add → Custom Domain → add `vanvigyan.com` and `www.vanvigyan.com`.
 4. **CMS login**: deploy https://github.com/sveltia/sveltia-cms-auth to Cloudflare Workers (free), create a GitHub OAuth app whose callback is `https://<worker>/callback`, then put the Worker address in `static/admin/config.yml` (`base_url`) and your repository name in `repo`.
 5. **Old addresses → new**: see `REDIRECTS.md`.
 6. **Silvics comments (Disqus)**: in Disqus → Settings → Advanced → Trusted domains, add `vanvigyan.com`.
-7. **Kankali / IOF-HC map updates**: Cloudflare rebuilds when this repository changes. To rebuild when those apps change, add a Deploy hook (Pages → Settings → Builds) and call it from the apps' GitHub Actions (example in `extras/rebuild-vanvigyan.yml`).
+7. **Kankali / IOF-HC map updates**: Cloudflare rebuilds when this repository changes. To rebuild when those apps change, add a Deploy hook (the Worker → Settings → Build) and call it from the apps' GitHub Actions (example in `extras/rebuild-vanvigyan.yml`).
