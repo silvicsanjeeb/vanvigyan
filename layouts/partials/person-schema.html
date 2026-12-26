@@ -1,0 +1,11 @@
+{{- /* schema.org Person for an author page (content/en/authors/<name>/_index.md). Returns a dict. */ -}}
+{{- $p := dict "@type" "Person" "@id" (printf "%s#person" .Permalink) "name" .Title "url" .Permalink -}}
+{{- with .Params.role }}{{ $p = merge $p (dict "jobTitle" .) }}{{ end -}}
+{{- with .Params.affiliation }}{{ $p = merge $p (dict "affiliation" (dict "@type" "Organization" "name" .)) }}{{ end -}}
+{{- with .Params.bio }}{{ $p = merge $p (dict "description" (. | plainify)) }}{{ end -}}
+{{- with .Resources.GetMatch "avatar*" }}{{ $p = merge $p (dict "image" (.Fill "400x400 Center webp q80").Permalink) }}{{ end -}}
+{{- $same := slice -}}
+{{- range .Params.social }}{{ with .link }}{{ if and (hasPrefix . "http") (not (strings.Contains . "wa.me")) }}
+  {{- $same = $same | append (replace . "orcid.org/my-orcid?orcid=" "orcid.org/") }}{{ end }}{{ end }}{{ end -}}
+{{- with $same }}{{ $p = merge $p (dict "sameAs" .) }}{{ end -}}
+{{- return $p -}}

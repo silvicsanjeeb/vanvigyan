@@ -1,0 +1,6 @@
+# robots.txt for vanvigyan.com — made by Hugo from layouts/robots.txt
+# All pages may be crawled except the content editor. The sitemap lists every page.
+User-agent: *
+Disallow: /admin/
+
+Sitemap: {{ "sitemap.xml" | absURL }}

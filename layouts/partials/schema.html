@@ -1,0 +1,62 @@
+{{- /* Structured data (schema.org JSON-LD) so search engines understand each page:
+       the site and its publisher on the home page, a breadcrumb on every other page,
+       Article / WebApplication / LearningResource / ProfilePage / ScholarlyArticle where they fit.
+       Nothing here is shown on the page. Test a page at https://search.google.com/test/rich-results */ -}}
+{{- if not (partial "is-fallback.html" .) -}}
+{{- $home := site.Home -}}
+{{- $lang := site.Language.LanguageCode -}}
+{{- $logo := "images/logos/vanvigyan-icon-512.png" | absURL -}}
+{{- $follow := slice }}{{ range site.Data.social.follow }}{{ if not (strings.Contains .url "wa.me") }}{{ $follow = $follow | append .url }}{{ end }}{{ end -}}
+{{- $org := dict "@type" "Organization" "@id" (printf "%s#organization" ("/" | absURL)) "name" "VanVigyan" "alternateName" "वन विज्ञान" "url" ("/" | absURL) "logo" $logo "sameAs" $follow -}}
+{{- $orgRef := dict "@id" (printf "%s#organization" ("/" | absURL)) -}}
+{{- $desc := .Description | default .Params.summary | default site.Params.description | plainify | truncate 300 -}}
+{{- $img := $logo }}{{ with partial "featured.html" . }}{{ $img = (.Fill "1200x630 smart webp q80").Permalink }}{{ end -}}
+{{- $authors := slice }}{{ range partial "page-authors.html" . }}{{ $authors = $authors | append (partial "person-schema.html" .) }}{{ end -}}
+{{- $kw := delimit (.Params.keywords | default slice) ", " -}}
+{{- $graph := slice -}}
+
+{{- if .IsHome -}}
+  {{- $graph = $graph | append $org -}}
+  {{- $graph = $graph | append (dict "@type" "WebSite" "@id" (printf "%s#website" .Permalink) "name" site.Title "alternateName" (slice "VanVigyan" "वन विज्ञान") "url" .Permalink "description" $desc "inLanguage" $lang "publisher" $orgRef) -}}
+{{- else -}}
+  {{- /* breadcrumb: VanVigyan.com / apps / kankali */ -}}
+  {{- $items := slice (dict "@type" "ListItem" "position" 1 "name" "VanVigyan.com" "item" $home.Permalink) -}}
+  {{- $i := 1 -}}
+  {{- range .Ancestors.Reverse }}{{ if not .IsHome }}{{ $i = add $i 1 }}{{ $items = $items | append (dict "@type" "ListItem" "position" $i "name" .Title "item" .Permalink) }}{{ end }}{{ end -}}
+  {{- $items = $items | append (dict "@type" "ListItem" "position" (add $i 1) "name" .Title "item" .Permalink) -}}
+  {{- $graph = $graph | append (dict "@type" "BreadcrumbList" "itemListElement" $items) -}}
+
+  {{- if and .IsPage (eq .Section "articles") -}}
+    {{- $a := dict "@type" "Article" "headline" (.Title | truncate 110) "description" $desc "image" $img "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00") "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00") "inLanguage" $lang "mainEntityOfPage" .Permalink "publisher" $org -}}
+    {{- with $authors }}{{ $a = merge $a (dict "author" .) }}{{ end -}}
+    {{- with $kw }}{{ $a = merge $a (dict "keywords" .) }}{{ end -}}
+    {{- $graph = $graph | append $a -}}
+  {{- else if and .IsPage (eq .Section "apps") -}}
+    {{- $a := dict "@type" "WebApplication" "name" .Title "description" $desc "url" .Permalink "image" $img "applicationCategory" "EducationalApplication" "operatingSystem" "Any (web browser)" "isAccessibleForFree" true "inLanguage" "en" "publisher" $org "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "USD") -}}
+    {{- with $authors }}{{ $a = merge $a (dict "author" .) }}{{ end -}}
+    {{- with $kw }}{{ $a = merge $a (dict "keywords" .) }}{{ end -}}
+    {{- $graph = $graph | append $a -}}
+  {{- else if and .IsPage (eq .Section "resources") -}}
+    {{- $a := dict "@type" "LearningResource" "name" .Title "description" $desc "url" .Permalink "image" $img "isAccessibleForFree" true "inLanguage" "en" "publisher" $org -}}
+    {{- with .Params.category }}{{ $a = merge $a (dict "learningResourceType" .) }}{{ end -}}
+    {{- with $authors }}{{ $a = merge $a (dict "author" .) }}{{ end -}}
+    {{- with $kw }}{{ $a = merge $a (dict "keywords" .) }}{{ end -}}
+    {{- $graph = $graph | append $a -}}
+  {{- else if and (eq .Section "authors") (not .IsPage) (eq .Parent.Path (site.GetPage "/authors").Path) -}}
+    {{- /* an author's profile page */ -}}
+    {{- $graph = $graph | append (dict "@type" "ProfilePage" "url" .Permalink "name" .Title "inLanguage" $lang "mainEntity" (partial "person-schema.html" .)) -}}
+  {{- else if and .IsPage (eq .Type "publications") -}}
+    {{- $owner := partial "author-of.html" . -}}
+    {{- $names := slice }}{{ range .Params.authors }}{{ if eq . "admin" }}{{ with $owner }}{{ $names = $names | append (partial "person-schema.html" .) }}{{ end }}{{ else }}{{ $names = $names | append (dict "@type" "Person" "name" .) }}{{ end }}{{ end -}}
+    {{- $a := dict "@type" "ScholarlyArticle" "headline" (.Title | truncate 110) "name" .Title "url" .Permalink "datePublished" (.Date.Format "2006-01-02") -}}
+    {{- with $names }}{{ $a = merge $a (dict "author" .) }}{{ end -}}
+    {{- with .Params.abstract | default .Params.summary }}{{ $a = merge $a (dict "abstract" (. | plainify)) }}{{ end -}}
+    {{- with .Params.publication }}{{ $a = merge $a (dict "isPartOf" (dict "@type" "Periodical" "name" (. | plainify))) }}{{ end -}}
+    {{- $same := slice }}{{ with .Params.doi }}{{ $same = $same | append (printf "https://doi.org/%s" .) }}{{ end }}{{ with .Params.url_source }}{{ if hasPrefix . "http" }}{{ $same = $same | append . }}{{ end }}{{ end -}}
+    {{- with $same }}{{ $a = merge $a (dict "sameAs" .) }}{{ end -}}
+    {{- with partial "featured.html" $ }}{{ $a = merge $a (dict "image" (.Fill "1200x630 smart webp q80").Permalink) }}{{ end -}}
+    {{- $graph = $graph | append $a -}}
+  {{- end -}}
+{{- end -}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" $graph | jsonify | safeJS }}</script>
+{{- end -}}

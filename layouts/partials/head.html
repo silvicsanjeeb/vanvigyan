@@ -25,6 +25,8 @@
 <meta property="og:image" content="{{ $imgURL }}">
 <meta property="og:locale" content="{{ cond (eq site.Language.Lang "ne") "ne_NP" "en_US" }}">
 <meta name="twitter:card" content="{{ if $img }}summary_large_image{{ else }}summary{{ end }}">
+{{- /* Structured data for search engines (layouts/partials/schema.html) */}}
+{{ partial "schema.html" . }}
 {{- /* Icons */}}
 <link rel="icon" href="{{ "images/logos/vanvigyan-icon.svg" | relURL }}" type="image/svg+xml">
 <link rel="icon" href="{{ "images/logos/vanvigyan-icon-32.png" | relURL }}" sizes="32x32" type="image/png">
