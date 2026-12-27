@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nepal Land Cover Explorer Lite | VanVigyan</title>
+<meta name="description" content="Yearly 10 m land cover of Nepal, 2017 to 2025, by province, district and local level.">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button id="togglePanel" class="icon" type="button" aria-label="Show or hide the panel" aria-expanded="true">☰</button>
+  <h1>Nepal Land Cover Explorer <span class="tag">Lite</span></h1>
+  <p class="credit">Developed by <a href="https://www.vanvigyan.com">Sanjeeb Bhattarai</a> on behalf of
+    <a href="https://iof.tu.edu.np" target="_blank" rel="noopener">Institute of Forestry, Tribhuvan University</a></p>
+</header>
+
+<div class="body">
+<aside id="panel" aria-label="Controls and results">
+  <section>
+    <h2>Region</h2>
+    <label class="field">Level
+      <select id="level">
+        <option value="nepal">Nepal</option>
+        <option value="province">Province</option>
+        <option value="district">District</option>
+        <option value="local">Local level</option>
+      </select></label>
+    <label class="field" id="provinceField" hidden>Province <select id="province"></select></label>
+    <label class="field" id="districtField" hidden>District <select id="district"></select></label>
+    <label class="field" id="localField" hidden>Local level <select id="local"></select></label>
+    <div class="row" role="group" aria-label="Draw your own area">
+      <button type="button" class="btn" id="drawRect">Draw rectangle</button>
+      <button type="button" class="btn" id="drawPoly">Draw polygon</button>
+    </div>
+    <p class="hint" id="drawHint" hidden></p>
+  </section>
+
+  <section>
+    <h2>Year</h2>
+    <div id="years" class="years" role="group" aria-label="Year"></div>
+    <label class="field inline">Land cover opacity
+      <input type="range" id="opacity" min="0" max="1" step="0.05" value="0.9"></label>
+  </section>
+
+  <section>
+    <h2 id="resultTitle">Nepal</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" type="button" data-tab="area" aria-selected="true">Area</button>
+      <button role="tab" type="button" data-tab="trend" aria-selected="false">Trend</button>
+      <button role="tab" type="button" data-tab="change" aria-selected="false">Change</button>
+    </div>
+    <div id="changeControls" hidden>
+      <div class="row">
+        <label class="field">From <select id="from"></select></label>
+        <label class="field">To <select id="to"></select></label>
+      </div>
+      <div class="row" role="group" aria-label="Show on map">
+        <button type="button" class="btn" id="showChange" aria-pressed="false">Map the changes</button>
+        <button type="button" class="btn" id="showSwipe" aria-pressed="false">Swipe view</button>
+      </div>
+    </div>
+    <div id="results" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>Download</h2>
+    <div class="grid2">
+      <button type="button" class="btn" data-dl="png">PNG map</button>
+      <button type="button" class="btn" data-dl="jpg">JPEG map</button>
+      <button type="button" class="btn" data-dl="tif">GeoTIFF</button>
+      <button type="button" class="btn" data-dl="csv">CSV table</button>
+    </div>
+    <p class="hint" id="dlStatus" aria-live="polite">Made in your browser for the selected region and year.</p>
+  </section>
+
+  <section class="about">
+    <p>Need this year's data so far? Use the
+      <a href="/apps/nepal-land-cover-explorer/">Google Earth Engine version</a>.</p>
+    <p>Land cover: <a href="https://registry.opendata.aws/io-lulc/" target="_blank" rel="noopener">10 m Annual Land Use Land Cover</a>,
+      Impact Observatory and Esri, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
+      Boundaries: Survey Department of Nepal and UN RCO via
+      <a href="https://data.humdata.org/dataset/cod-ab-npl" target="_blank" rel="noopener">HDX</a>, CC BY-IGO, simplified.
+      Limpiyadhura, Kalapani and Lipulekh added from
+      <a href="https://github.com/l3lackcurtains/nepali-geo-pro-max" target="_blank" rel="noopener">nepali-geo-pro-max</a>, MIT.
+      Not an authority on boundaries.</p>
+  </section>
+</aside>
+
+<main id="mapWrap">
+  <div id="map"></div>
+  <div class="base" role="group" aria-label="Background map">
+    <button type="button" data-base="terrain" aria-pressed="true">Terrain</button>
+    <button type="button" data-base="satellite" aria-pressed="false">Satellite</button>
+  </div>
+  <div id="swipe" hidden>
+    <div class="side left"><b id="yearL"></b><label><input type="checkbox" id="lcL" checked> Land cover</label></div>
+    <div class="side right"><b id="yearR"></b><label><input type="checkbox" id="lcR" checked> Land cover</label></div>
+    <div id="divider" role="slider" tabindex="0" aria-label="Swipe position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span>◂ ▸</span></div>
+  </div>
+  <div id="mapNote" role="status" hidden></div>
+</main>
+</div>
+<script src="lib/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
