@@ -1,6 +1,6 @@
 ---
 title: Nepal Land Cover Explorer
-weight: 1
+weight: 4
 category: Google Earth Engine app
 icon: globe
 summary: An interactive Google Earth Engine app for exploring land cover across Nepal, right in the browser.
