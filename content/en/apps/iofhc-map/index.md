@@ -1,6 +1,6 @@
 ---
 title: IOF-HC Campus Map
-weight: 3
+weight: 2
 category: Interactive map
 icon: map
 summary: Interactive campus map of the Institute of Forestry, Tribhuvan University, Hetauda Campus — buildings, nurseries, hostels and land use/cover.
