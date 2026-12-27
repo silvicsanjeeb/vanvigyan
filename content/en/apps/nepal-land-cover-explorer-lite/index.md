@@ -1,6 +1,6 @@
 ---
 title: Nepal Land Cover Explorer Lite
-weight: 4
+weight: 5
 category: Interactive map
 icon: layers
 summary: A light, quick-loading map of Nepal's yearly land cover from 2017 to 2025, with area tables, trends, change maps and downloads for every province, district and local level.
@@ -11,7 +11,6 @@ keywords:
   - Land Cover Mapping
   - Land Cover Change
   - Remote Sensing
-# Framed straight from its own folder: static/apps/land-cover/
 embed: https://vanvigyan.com/apps/land-cover/
 coords: Nepal · 2017–2025 · 10 m
 credit: 'Land cover: [Impact Observatory and Esri](https://registry.opendata.aws/io-lulc/), CC BY 4.0 · Boundaries: Survey Department of Nepal and UN RCO via [HDX](https://data.humdata.org/dataset/cod-ab-npl), CC BY-IGO · [Open the app](https://vanvigyan.com/apps/land-cover/)'
