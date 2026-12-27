@@ -1,6 +1,6 @@
 ---
 title: IoF-HC Forest Summary Data Visualization Dashboard
-weight: 1
+weight: 2
 category: Forest inventory
 icon: tree
 summary: Interactive summary of the IoF Hetauda Campus private forest — volume, basal area, DBH classes, species and diversity across eight blocks, from a complete count of 13,667 trees.
