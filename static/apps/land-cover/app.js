@@ -386,7 +386,7 @@ function showLines(level, feats, onPick) {
     style: { color: '#26352c', weight: 1, opacity: .75, fillOpacity: 0 },
     onEachFeature: function (f, l) {
       l.bindTooltip(esc(f.properties.name), { sticky: true });
-      l.on('click', function () { if (!draw) onPick(f.properties.id); });
+      l.on('click', function () { if (!draw && Date.now() - drewAt > 400) onPick(f.properties.id); });
       l.on('mouseover', function () { l.setStyle({ weight: 2.5 }); }); l.on('mouseout', function () { l.setStyle({ weight: 1 }); });
     }
   }).addTo(map);
@@ -445,26 +445,67 @@ $('district').onchange = function () { $('level').value === 'local' ? choose('lo
 $('local').onchange = function () { choose('local', this.value, S.district); };
 
 /* -------------------------------- drawing -------------------------------- */
-var draw = null;
+var draw = null, drewAt = 0;   // drewAt: the click that ends a drawing must not also pick a region
 function hint(t) { $('drawHint').textContent = t || ''; $('drawHint').hidden = !t; }
 function stopDraw() {
   if (!draw) return;
   if (draw.shape) map.removeLayer(draw.shape);
-  map.off('mousedown', draw.down).off('mousemove', draw.move).off('mouseup', draw.up).off('click', draw.click).off('dblclick', draw.dbl);
+  if (draw.kind === 'rect') ['down', 'move', 'up'].forEach(function (k) { $('map').removeEventListener('pointer' + k, draw[k], true); });
+  else map.off('mousemove', draw.move).off('click', draw.click).off('dblclick', draw.dbl);
   map.dragging.enable(); setTimeout(function () { map.doubleClickZoom.enable(); }, 300);
-  $('map').classList.remove('drawing'); draw = null; hint();
+  $('map').classList.remove('drawing', 'drawing-rect'); draw = null; hint();
   $('drawRect').setAttribute('aria-pressed', false); $('drawPoly').setAttribute('aria-pressed', false);
+}
+/* Smallest unit that holds the whole drawing: local level, district, province, Nepal. */
+function inRings(p, rings) {
+  var on = false;
+  rings.forEach(function (r) {
+    for (var i = 0, j = r.length - 1; i < r.length; j = i++) {
+      if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) on = !on;
+    }
+  });
+  return on;
+}
+function crosses(a, b, c, d) {
+  var side = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0; };
+  return side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b);
+}
+// 2: the ring is completely inside the feature, 1: they overlap, 0: apart
+function overlap(ring, f) {
+  var rings = [], b = geomBox({ type: 'Polygon', coordinates: [ring] }), cut = false;
+  eachRing(f.geometry, function (r) { rings.push(r); });
+  rings.forEach(function (r) {
+    for (var i = 1; i < r.length && !cut; i++) {
+      var p = r[i - 1], q = r[i];
+      if (Math.max(p[0], q[0]) < b[0] || Math.min(p[0], q[0]) > b[2] || Math.max(p[1], q[1]) < b[1] || Math.min(p[1], q[1]) > b[3]) continue;
+      if (inRings(p, [ring])) cut = true;
+      for (var k = 1; k < ring.length && !cut; k++) cut = crosses(ring[k - 1], ring[k], p, q);
+    }
+  });
+  return cut ? 1 : inRings(ring[0], rings) ? 2 : 0;
+}
+function nameDrawn(r, shape, ring) {
+  var holds = function (f) { return overlap(ring, f) === 2; }, n = overlap(ring, bounds.nepal[0]);
+  var d = bounds.district.find(holds), p = !d && bounds.province.find(holds);
+  r.name = shape + (d ? ' within ' + d.properties.name + ' District' : p ? ' within ' + p.properties.name + ' Province' : n === 2 ? ' within Nepal' : n ? ' partly within Nepal' : ' outside Nepal');
+  // Local levels load on demand. Downloads wait for this, so files get the final name.
+  r.named = !d ? Promise.resolve() : loadLocal(d.properties.id).then(function (loc) {
+    var f = loc.features.find(holds); if (!f) return;
+    r.name = shape + ' within ' + f.properties.name + ', ' + d.properties.name + ' District';
+    if (S.region === r) $('resultTitle').textContent = r.name;
+  }).catch(function (e) { console.warn('Local level names', e); });
 }
 function finishDraw(pts) {
   var xs = pts.map(function (p) { return p.lng; }), ys = pts.map(function (p) { return p.lat; });
-  stopDraw();
+  var shape = draw.kind === 'rect' ? 'Rectangle' : 'Polygon'; stopDraw(); drewAt = Date.now();
   if (Math.min.apply(null, xs) < 78 || Math.max.apply(null, xs) > 90 || Math.min.apply(null, ys) < 24 || Math.max.apply(null, ys) > 32) {
     hint('Draw inside or close to Nepal.'); return;
   }
   var ring = pts.map(function (p) { return [p.lng, p.lat]; }); ring.push(ring[0]);
   if (!$('level').querySelector('[value=aoi]')) $('level').add(new Option('Drawn area', 'aoi'));
   $('level').value = 'aoi'; $('provinceField').hidden = $('districtField').hidden = $('localField').hidden = true;
-  setRegion({ level: 'aoi', name: 'Drawn area', geom: { type: 'Polygon', coordinates: [ring] }, sampled: {} }, true);
+  var r = { level: 'aoi', geom: { type: 'Polygon', coordinates: [ring] }, sampled: {} };
+  nameDrawn(r, shape, ring); setRegion(r, true);
 }
 function startDraw(kind) {
   var again = draw && draw.kind === kind; stopDraw(); if (again) return;
@@ -472,16 +513,24 @@ function startDraw(kind) {
   draw = { kind: kind }; $('map').classList.add('drawing');
   $(kind === 'rect' ? 'drawRect' : 'drawPoly').setAttribute('aria-pressed', true);
   if (kind === 'rect') {
-    hint('Press and drag on the map. Click the button again to cancel.'); map.dragging.disable();
-    draw.down = function (e) { a = e.latlng; draw.shape = L.rectangle([a, a], style).addTo(map); };
-    draw.move = function (e) { if (a) draw.shape.setBounds([a, e.latlng]); };
+    hint('Drag across the map, or click two opposite corners. Click the button again to cancel.');
+    map.dragging.disable(); $('map').classList.add('drawing-rect');
+    // Pointer events cover mouse, pen and touch. Capture keeps the drag alive outside the map.
+    var at;
+    draw.down = function (e) {
+      if (e.button || !e.isPrimary || e.target.closest('.leaflet-control')) return;
+      e.stopPropagation(); $('map').setPointerCapture(e.pointerId);
+      if (a) return;
+      at = [e.clientX, e.clientY]; a = map.mouseEventToLatLng(e); draw.shape = L.rectangle([a, a], style).addTo(map);
+    };
+    draw.move = function (e) { if (a && e.isPrimary) draw.shape.setBounds([a, map.mouseEventToLatLng(e)]); };
     draw.up = function (e) {
-      if (!a) return;
-      var b = L.latLngBounds(a, e.latlng), p = map.latLngToContainerPoint(a), q = map.latLngToContainerPoint(e.latlng);
-      if (p.distanceTo(q) < 6) { map.removeLayer(draw.shape); a = null; return; }
+      // A release close to the start is a click: wait for the second corner.
+      if (!a || !e.isPrimary || Math.abs(e.clientX - at[0]) < 6 || Math.abs(e.clientY - at[1]) < 6) return;
+      var b = L.latLngBounds(a, map.mouseEventToLatLng(e));
       finishDraw([b.getSouthWest(), b.getSouthEast(), b.getNorthEast(), b.getNorthWest()]);
     };
-    map.on('mousedown', draw.down).on('mousemove', draw.move).on('mouseup', draw.up);
+    ['down', 'move', 'up'].forEach(function (k) { $('map').addEventListener('pointer' + k, draw[k], true); });
   } else {
     hint('Click each corner. Double-click to finish.'); map.doubleClickZoom.disable();
     draw.shape = L.polygon([], style).addTo(map);
@@ -724,7 +773,7 @@ function makeMap(r, year, fmt) {
       do { g.font = weight + ' ' + size + F; size -= 2; } while (g.measureText(t).width > max && size > 14); g.fillText(t, x, y);
     };
     g.fillStyle = '#16211b'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    fit('Land Cover Map of ' + (r.id ? r.name : 'Drawn Area') + ' ' + year, 52, 700, W / 2, 70, 1560);
+    fit('Land Cover Map of ' + (r.id ? r.name : 'a ' + r.name) + ' ' + year, 52, 700, W / 2, 70, 1560);
     fit('Source: ' + SOURCE, 28, 400, W / 2, 130, 1560);
     // north arrow
     var ax = W - 120; g.beginPath();
@@ -752,12 +801,72 @@ function makeMap(r, year, fmt) {
   });
 }
 
-/* A small GeoTIFF writer: one 8-bit band, compressed, with class colours. */
+/* Class table (raster attribute table) for a thematic GeoTIFF. It is written inside
+ * the file (GDAL 3.11+) and beside it for ArcGIS (.vat.dbf), older GDAL (.aux.xml)
+ * and the QGIS legend (.qml). */
+function classRows(data, res) {
+  var n = new Float64Array(256), sum = 0;
+  for (var i = 0; i < data.length; i++) n[data[i]]++;
+  ORDER.forEach(function (c) { sum += n[c]; });
+  return ORDER.filter(function (c) { return n[c]; }).sort(function (a, b) { return a - b; }).map(function (c) {
+    return [c, n[c], CLASSES[c][0]].concat(RGB[c], +(n[c] * res * res / 1e6).toFixed(4), +(100 * n[c] / sum).toFixed(3));
+  });
+}
+// name, GDAL type and usage, then dBASE type, width and decimals
+var COLS = [['Value', 'Integer', 0, 'MinMax', 5, 'N', 9, 0], ['Count', 'Integer', 0, 'PixelCount', 1, 'N', 10, 0], ['Class', 'String', 2, 'Name', 2, 'C', 40, 0],
+  ['Red', 'Integer', 0, 'Red', 6, 'N', 4, 0], ['Green', 'Integer', 0, 'Green', 7, 'N', 4, 0], ['Blue', 'Integer', 0, 'Blue', 8, 'N', 4, 0],
+  ['Area_km2', 'Real', 1, 'Generic', 0, 'N', 16, 4], ['Percent', 'Real', 1, 'Generic', 0, 'N', 9, 3]];
+function ratXml(rows) {
+  return '<GDALRasterAttributeTable tableType="thematic">' + COLS.map(function (c, i) {
+    return '<FieldDefn index="' + i + '"><Name>' + c[0] + '</Name><Type typeAsString="' + c[1] + '">' + c[2] + '</Type><Usage usageAsString="' + c[3] + '">' + c[4] + '</Usage></FieldDefn>';
+  }).join('') + rows.map(function (r, i) {
+    return '<Row index="' + i + '">' + r.map(function (v) { return '<F>' + esc(v) + '</F>'; }).join('') + '</Row>';
+  }).join('') + '</GDALRasterAttributeTable>';
+}
+function auxXml(rows) {
+  var names = []; for (var i = 0; i <= 11; i++) names.push('<Category>' + (i ? CLASSES[i] ? CLASSES[i][0] : '' : 'No data') + '</Category>');
+  return '<PAMDataset><PAMRasterBand band="1"><CategoryNames>' + names.join('') + '</CategoryNames>' + ratXml(rows) + '</PAMRasterBand></PAMDataset>';
+}
+function qml(rows) {
+  return '<!DOCTYPE qgis PUBLIC \'http://mrcc.com/qgis.dtd\' \'SYSTEM\'>\n<qgis version="3.28.0" styleCategories="Symbology"><pipe><rasterrenderer type="paletted" band="1" opacity="1" alphaBand="-1" nodataColor=""><colorPalette>' +
+    rows.map(function (r) { return '<paletteEntry value="' + r[0] + '" label="' + esc(r[2]) + '" color="' + CLASSES[r[0]][1] + '" alpha="255"/>'; }).join('') + '</colorPalette></rasterrenderer></pipe></qgis>';
+}
+function dbf(rows) {
+  var len = COLS.reduce(function (s, c) { return s + c[6]; }, 1), head = 32 + COLS.length * 32 + 1;
+  var u = new Uint8Array(head + rows.length * len + 1).fill(32), v = new DataView(u.buffer), d = new Date();
+  var text = function (at, s) { for (var i = 0; i < s.length; i++) u[at + i] = s.charCodeAt(i); };
+  u.fill(0, 0, head); u.set([3, d.getFullYear() - 1900, d.getMonth() + 1, d.getDate()]);
+  v.setUint32(4, rows.length, true); v.setUint16(8, head, true); v.setUint16(10, len, true);
+  COLS.forEach(function (c, i) { var o = 32 + i * 32; text(o, c[0]); text(o + 11, c[5]); u[o + 16] = c[6]; u[o + 17] = c[7]; });
+  u[head - 1] = 13; u[u.length - 1] = 26;
+  rows.forEach(function (r, i) {
+    var o = head + i * len + 1;
+    COLS.forEach(function (c, k) { var t = c[5] === 'N' ? r[k].toFixed(c[7]).padStart(c[6]) : r[k]; text(o, t); o += c[6]; });
+  });
+  return u;
+}
+/* A plain ZIP without further compression; the GeoTIFF is already compressed. */
+function zip(list) {
+  var table = [], parts = [], dir = [], pos = 0, size = 0, d = new Date();
+  for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; table[n] = c; }
+  var time = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, date = d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate();
+  list.forEach(function (f) {
+    var name = new TextEncoder().encode(f[0]), u = f[1], crc = -1;
+    for (var i = 0; i < u.length; i++) crc = table[(crc ^ u[i]) & 255] ^ (crc >>> 8);
+    var same = function (v, o) { [[0, 20], [2, 0x800], [4, 0], [6, time], [8, date]].forEach(function (x) { v.setUint16(o + x[0], x[1], true); }); v.setUint32(o + 10, ~crc >>> 0, true); v.setUint32(o + 14, u.length, true); v.setUint32(o + 18, u.length, true); v.setUint16(o + 22, name.length, true); };
+    var h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); same(h, 4);
+    var e = new DataView(new ArrayBuffer(46)); e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); same(e, 6); e.setUint32(42, pos, true);
+    parts.push(h.buffer, name, u); dir.push(e.buffer, name); pos += 30 + name.length + u.length; size += 46 + name.length;
+  });
+  var z = new DataView(new ArrayBuffer(22)); z.setUint32(0, 0x06054b50, true); z.setUint16(8, list.length, true); z.setUint16(10, list.length, true); z.setUint32(12, size, true); z.setUint32(16, pos, true);
+  return new Blob(parts.concat(dir, z.buffer), { type: 'application/zip' });
+}
+/* A small GeoTIFF writer: one 8-bit band, compressed, with class colours and class table. */
 function deflate(u8) {
   if (!window.CompressionStream) return Promise.resolve(null);
   return new Response(new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer().then(function (b) { return new Uint8Array(b); });
 }
-function writeTiff(data, G, text) {
+function writeTiff(data, G, text, rat) {
   var RPS = 256, strips = [], packed = !!window.CompressionStream;
   for (var y = 0; y < G.h; y += RPS) strips.push(data.subarray(y * G.w, Math.min(G.h, y + RPS) * G.w));
   return Promise.all(strips.map(function (s) { return packed ? deflate(s) : s; })).then(function (st) {
@@ -768,7 +877,8 @@ function writeTiff(data, G, text) {
     var tags = [[256, 4, [G.w]], [257, 4, [G.h]], [258, 3, [8]], [259, 3, [packed ? 8 : 1]], [262, 3, [3]], [270, 2, ascii(text)],
       [273, 4, off], [277, 3, [1]], [278, 4, [RPS]], [279, 4, st.map(function (s) { return s.length; })], [284, 3, [1]], [320, 3, cmap],
       [33550, 12, [G.res, G.res, 0]], [33922, 12, [0, 0, 0, G.x0, G.yTop, 0]],
-      [34735, 3, [1, 1, 0, 3, 1024, 0, 1, 1, 1025, 0, 1, 1, 3072, 0, 1, 32600 + G.zone]], [42113, 2, ascii('0')]];
+      [34735, 3, [1, 1, 0, 3, 1024, 0, 1, 1, 1025, 0, 1, 1, 3072, 0, 1, 32600 + G.zone]], 
+      [42112, 2, ascii('<GDALMetadata><Item name="DEFAULT_RASTER_ATTRIBUTE_TABLE" sample="0" role="rat">' + rat + '</Item></GDALMetadata>')], [42113, 2, ascii('0')]];
     var SZ = { 2: 1, 3: 2, 4: 4, 12: 8 }, ifd = pos, extra = ifd + 2 + tags.length * 12 + 4, end = extra;
     tags.forEach(function (t) { var n = t[2].length * SZ[t[1]]; if (n > 4) { end += end & 1; t.offset = end; end += n; } });
     var head = new Uint8Array([73, 73, 42, 0, 0, 0, 0, 0]); new DataView(head.buffer).setUint32(4, ifd, true);
@@ -783,13 +893,16 @@ function writeTiff(data, G, text) {
     return new Blob(parts, { type: 'image/tiff' });
   });
 }
-function makeTiff(r, year) {
+function makeTiff(r, year, base) {
   return needLibs().then(function () {
     var G = utmGrid(r, MAX_PIXELS);
     return readRegion(G, year, function (f) { setDl('Reading ' + G.res + ' m data… ' + Math.round(f * 100) + '%'); }).then(function (d) {
-      var names = ORDER.slice().sort(function (a, b) { return a - b; }).map(function (c) { return c + '=' + CLASSES[c][0]; }).join('; ');
-      return writeTiff(d, G, 'Land cover ' + year + ', ' + r.name + '. Classes: 0=No data; ' + names + '. Source: Impact Observatory and Esri, CC BY 4.0. Clipped by ' + APP.name + '.');
-    }).then(function (b) { return { blob: b, res: G.res }; });
+      var rows = classRows(d, G.res), names = ORDER.slice().sort(function (a, b) { return a - b; }).map(function (c) { return c + '=' + CLASSES[c][0]; }).join('; ');
+      return writeTiff(d, G, 'Land cover ' + year + ', ' + r.name + '. Classes: 0=No data; ' + names + '. Source: Impact Observatory and Esri, CC BY 4.0. Clipped by ' + APP.name + '.', ratXml(rows)).then(function (b) { return b.arrayBuffer(); }).then(function (b) {
+        var file = base + '_' + G.res + 'm', enc = new TextEncoder();
+        return { res: G.res, name: file + '.zip', blob: zip([[file + '.tif', new Uint8Array(b)], [file + '.tif.aux.xml', enc.encode(auxXml(rows))], [file + '.tif.vat.dbf', dbf(rows)], [file + '.qml', enc.encode(qml(rows))]]) };
+      });
+    });
   });
 }
 function makeCsv(r) {
@@ -803,13 +916,16 @@ function makeCsv(r) {
   });
 }
 function download(kind) {
-  var r = S.region, y = S.year, base = 'landcover_' + slug(r.name) + '_' + y, btns = document.querySelectorAll('[data-dl]');
+  var r = S.region, y = S.year, base, btns = document.querySelectorAll('[data-dl]');
   btns.forEach(function (b) { b.disabled = true; }); setDl('Preparing…');
-  var job = kind === 'csv' ? makeCsv(r).then(function (b) { save(b, 'landcover_' + slug(r.name) + '_' + meta.years[0] + '-' + meta.years[meta.years.length - 1] + '.csv'); return 'CSV saved, all years.'; })
-    : kind === 'tif' ? makeTiff(r, y).then(function (t) {
-      save(t.blob, base + '_' + t.res + 'm.tif');
-      return 'GeoTIFF saved for ' + y + ' at ' + t.res + ' m (' + (t.blob.size / 1e6).toFixed(1) + ' MB).' + (t.res > 10 ? ' Choose a smaller region for 10 m.' : '');
+  var job = Promise.resolve(r.named).then(function () {
+    base = 'landcover_' + slug(r.name) + '_' + y;
+    return kind === 'csv' ? makeCsv(r).then(function (b) { save(b, 'landcover_' + slug(r.name) + '_' + meta.years[0] + '-' + meta.years[meta.years.length - 1] + '.csv'); return 'CSV saved, all years.'; })
+    : kind === 'tif' ? makeTiff(r, y, base).then(function (t) {
+      save(t.blob, t.name);
+      return 'GeoTIFF saved for ' + y + ' at ' + t.res + ' m (' + (t.blob.size < 1e6 ? Math.ceil(t.blob.size / 1e3) + ' KB' : (t.blob.size / 1e6).toFixed(1) + ' MB') + ' ZIP). Unzip it first and keep its files together, so your GIS shows the class names.' + (t.res > 10 ? ' Choose a smaller region for 10 m.' : '');
     }) : makeMap(r, y, kind).then(function (b) { save(b, base + '.' + kind); return kind.toUpperCase() + ' map saved for ' + y + '.'; });
+  });
   return job.then(function (m) { setDl(m); }, function (e) { console.error(e); setDl('Download failed: ' + e.message + '. Please try again.', true); })
     .then(function () { btns.forEach(function (b) { b.disabled = false; }); });
 }
@@ -839,5 +955,5 @@ Promise.all([getJSON('data/meta.json'), getJSON('data/boundaries.json'), getJSON
   if (h && h[1] === 'local') choose('local', h[2], h[2].slice(0, 6)); else if (h) choose(h[1], h[2]); else choose('nepal');
 }).catch(function (e) { console.error(e); $('results').innerHTML = '<p class="hint error">The map data could not be loaded. Refresh the page to try again.</p>'; });
 
-window.LCX = { S: S, map: map, choose: choose, makeMap: makeMap, makeTiff: makeTiff, areaOf: areaOf, setRegion: setRegion, sampleGrid: sampleGrid };
+window.LCX = { S: S, map: map, choose: choose, makeMap: makeMap, makeTiff: makeTiff, areaOf: areaOf, setRegion: setRegion, download: download, sampleGrid: sampleGrid };
 })();

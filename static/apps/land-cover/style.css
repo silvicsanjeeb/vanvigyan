@@ -72,6 +72,8 @@ svg text { font: 11px var(--font); fill: var(--muted); }
 path.leaflet-interactive:focus { outline: none; }
 .leaflet-container { font-family: var(--font); }
 .drawing, .drawing .leaflet-interactive { cursor: crosshair !important; }
+.drawing-rect { touch-action: none !important; }
+.drawing .leaflet-tooltip { display: none; }
 .base { position: absolute; z-index: 700; top: 12px; left: 56px; display: flex; padding: 4px; gap: 2px; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(18, 55, 42, .2); }
 .base button { padding: 6px 12px; border: 0; border-radius: 7px; background: none; font-weight: 600; font-size: 13px; }
 .base button[aria-pressed=true] { background: var(--green); color: #fff; }
