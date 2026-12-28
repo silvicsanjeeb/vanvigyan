@@ -34,7 +34,7 @@ function mercLat(y) { return (2 * Math.atan(Math.exp(y / R)) - Math.PI / 2) * 18
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
 /* --------------------------------- state --------------------------------- */
-var meta, bounds, stats, localCache = {};
+var meta, bounds, stats, localCache = {}, wardCache = {};
 var S = { region: null, year: 0, from: 0, to: 0, tab: 'area', mode: 'cover', trendClass: 2, opacity: 0.9 };
 
 /* ----------------------------- small utilities --------------------------- */
@@ -377,7 +377,7 @@ function setRegion(r, fit) {
   outline = L.geoJSON(r.geom, { interactive: false, style: { color: '#c62839', weight: 2, fill: false } }).addTo(map);
   if (fit) map.fitBounds([[r.box[1], r.box[0]], [r.box[3], r.box[2]]], { padding: [20, 20] });
   $('resultTitle').textContent = r.name;
-  drawCover(); showResults(); setDl();
+  drawCover(); showResults();
   history.replaceState(null, '', r.id ? '#' + r.level + '=' + r.id : location.pathname + location.search);
 }
 function showLines(level, feats, onPick) {
@@ -399,19 +399,27 @@ function fill(sel, feats, value, prompt) {
 }
 function byId(list, id) { return list.find(function (f) { return f.properties.id === id; }); }
 function pickFeature(level, f, st, suffix) {
-  setRegion({ level: level, id: f.properties.id, name: f.properties.name + (suffix || ''), geom: f.geometry, stats: st }, true);
+  setRegion({ level: level, id: f.properties.id, name: f.properties.name + (suffix || ''), geom: f.geometry, stats: st, sampled: {} }, true);
 }
 function loadLocal(did) {
   if (!localCache[did]) { localCache[did] = getJSON('data/local/' + did + '.json'); localCache[did].catch(function () { delete localCache[did]; }); }
   return localCache[did];
 }
-function choose(level, id, did) {
+// Wards of one local level. Their figures are counted live from the 10 m files.
+function loadWards(lid) {
+  var k = lid.slice(0, 6);
+  if (!wardCache[k]) { wardCache[k] = getJSON('data/ward/' + k + '.json'); wardCache[k].catch(function () { delete wardCache[k]; }); }
+  return wardCache[k].then(function (w) { return w.features.filter(function (f) { return f.properties.parent === lid; }); });
+}
+var pick = 0;   // drops answers that arrive after another region was chosen
+function choose(level, id, did, lid) {
+  var me = ++pick; $('regionNote').hidden = $('placeField').hidden = true;
   stopDraw();
   var old = $('level').querySelector('[value=aoi]'); if (old) old.remove();
   $('level').value = level;
   $('provinceField').hidden = level !== 'province';
-  $('districtField').hidden = level !== 'district' && level !== 'local';
-  $('localField').hidden = level !== 'local';
+  $('districtField').hidden = level === 'nepal' || level === 'province';
+  $('localField').hidden = level !== 'local' && level !== 'ward'; $('wardField').hidden = level !== 'ward';
   if (level === 'nepal') {
     showLines(level, bounds.province, function (p) { choose('province', p); });
     pickFeature('nepal', bounds.nepal[0], stats.NP);
@@ -428,21 +436,37 @@ function choose(level, id, did) {
     pickFeature(level, d, stats[d.properties.id], ' District');
   } else {
     var dd = byId(bounds.district, did || S.district) || bounds.district[0], k = dd.properties.id;
-    S.district = k; fill($('district'), bounds.district, k); fill($('local'), [], '', 'Loading…');
+    if (level === 'ward' && !lid && S.local && S.local.indexOf(k) === 0) lid = S.local;
+    if (level === 'local') lid = id;
+    S.district = k; S.local = lid; fill($('district'), bounds.district, k); fill($('local'), [], '', 'Loading…'); fill($('ward'), [], '', 'Choose a local level first');
     loadLocal(k).then(function (loc) {
-      if ($('level').value !== 'local' || S.district !== k) return;
-      var f = id && byId(loc.features, id);
-      fill($('local'), loc.features, id, 'Choose a local level');
-      showLines(level, loc.features, function (q) { choose('local', q, k); });
-      if (f) pickFeature(level, f, loc.stats[id], ', ' + dd.properties.name);
-      else pickFeature('district', dd, stats[k], ' District');
-    }).catch(function () { fill($('local'), [], '', 'Could not load. Choose the district again.'); });
+      if (me !== pick) return;
+      var f = lid && byId(loc.features, lid);
+      fill($('local'), loc.features, lid, 'Choose a local level');
+      if (level === 'local' || !f) {
+        showLines(level, loc.features, function (q) { level === 'ward' ? choose('ward', '', k, q) : choose('local', q, k); });
+        if (f) pickFeature('local', f, loc.stats[lid], ', ' + dd.properties.name); else pickFeature('district', dd, stats[k], ' District');
+        return;
+      }
+      fill($('ward'), [], '', 'Loading…');
+      return loadWards(lid).then(function (wards) {
+        if (me !== pick) return;
+        var w = id && byId(wards, id);
+        fill($('ward'), wards, id, wards.length ? 'Choose a ward' : 'No wards here');
+        showLines(level, wards, function (q) { choose('ward', q, k, lid); });
+        if (w) pickFeature('ward', w, null, ', ' + f.properties.name + ', ' + dd.properties.name);
+        else pickFeature('local', f, loc.stats[lid], ', ' + dd.properties.name);
+        var t = !wards.length ? 'This is a protected area. It has no wards.' : lid === 'NP0775401' ? 'Limpiyadhura, Kalapani and Lipulekh are not divided into wards in the source data.' : '';
+        $('regionNote').textContent = t; $('regionNote').hidden = !t;
+      });
+    }).catch(function (e) { console.warn(e); if (me === pick) { $('regionNote').textContent = 'The boundaries could not be loaded. Choose the district again.'; $('regionNote').hidden = false; } });
   }
 }
-$('level').onchange = function () { if (this.value !== 'aoi') choose(this.value); };
+$('level').onchange = function () { if (this.value !== 'aoi') choose(this.value, this.value === 'local' ? S.local : ''); };
 $('province').onchange = function () { choose('province', this.value); };
-$('district').onchange = function () { $('level').value === 'local' ? choose('local', '', this.value) : choose('district', this.value); };
-$('local').onchange = function () { choose('local', this.value, S.district); };
+$('district').onchange = function () { $('level').value === 'district' ? choose('district', this.value) : choose($('level').value, '', this.value); };
+$('local').onchange = function () { S.local = ''; $('level').value === 'ward' ? choose('ward', '', S.district, this.value) : choose('local', this.value, S.district); };
+$('ward').onchange = function () { choose('ward', this.value, S.district, S.local); };
 
 /* -------------------------------- drawing -------------------------------- */
 var draw = null, drewAt = 0;   // drewAt: the click that ends a drawing must not also pick a region
@@ -484,29 +508,46 @@ function overlap(ring, f) {
   });
   return cut ? 1 : inRings(ring[0], rings) ? 2 : 0;
 }
-function nameDrawn(r, shape, ring) {
+// "Selected area within Bhanu, Tanahu District", or "Bhanu bazaar within Bhanu, Tanahu District" once the user names it
+function drawnName(r) {
+  r.name = (r.place || 'Selected area') + (r.where ? (r.part ? ' partly within ' : ' within ') + r.where : r.place ? '' : ' outside Nepal');
+  if (S.region === r) $('resultTitle').textContent = r.name;
+}
+function inTitle(r) { return r.level === 'aoi' && !r.place ? 'the s' + r.name.slice(1) : r.name; }
+function nameDrawn(r, ring) {
   var holds = function (f) { return overlap(ring, f) === 2; }, n = overlap(ring, bounds.nepal[0]);
   var d = bounds.district.find(holds), p = !d && bounds.province.find(holds);
-  r.name = shape + (d ? ' within ' + d.properties.name + ' District' : p ? ' within ' + p.properties.name + ' Province' : n === 2 ? ' within Nepal' : n ? ' partly within Nepal' : ' outside Nepal');
-  // Local levels load on demand. Downloads wait for this, so files get the final name.
+  r.part = n === 1 && !d && !p;
+  r.where = d ? d.properties.name + ' District' : p ? p.properties.name + ' Province' : n ? 'Nepal' : '';
+  drawnName(r);
+  // Local levels and wards load on demand. Downloads wait for this, so files get the final name.
   r.named = !d ? Promise.resolve() : loadLocal(d.properties.id).then(function (loc) {
     var f = loc.features.find(holds); if (!f) return;
-    r.name = shape + ' within ' + f.properties.name + ', ' + d.properties.name + ' District';
-    if (S.region === r) $('resultTitle').textContent = r.name;
-  }).catch(function (e) { console.warn('Local level names', e); });
+    r.where = f.properties.name + ', ' + r.where; drawnName(r);
+    return loadWards(f.properties.id).then(function (w) {
+      w = w.find(holds); if (w && w.properties.id.indexOf('-P') < 0) { r.where = w.properties.name + ', ' + r.where; drawnName(r); }
+    });
+  }).catch(function (e) { console.warn('Place names', e); });
 }
+$('place').oninput = function () { var r = S.region; if (r && r.level === 'aoi') { r.place = this.value.replace(/\s+/g, ' ').trim(); drawnName(r); } };
 function finishDraw(pts) {
   var xs = pts.map(function (p) { return p.lng; }), ys = pts.map(function (p) { return p.lat; });
-  var shape = draw.kind === 'rect' ? 'Rectangle' : 'Polygon'; stopDraw(); drewAt = Date.now();
+  stopDraw(); drewAt = Date.now();
   if (Math.min.apply(null, xs) < 78 || Math.max.apply(null, xs) > 90 || Math.min.apply(null, ys) < 24 || Math.max.apply(null, ys) > 32) {
     hint('Draw inside or close to Nepal.'); return;
   }
   var ring = pts.map(function (p) { return [p.lng, p.lat]; }); ring.push(ring[0]);
   if (!$('level').querySelector('[value=aoi]')) $('level').add(new Option('Drawn area', 'aoi'));
-  $('level').value = 'aoi'; $('provinceField').hidden = $('districtField').hidden = $('localField').hidden = true;
+  $('level').value = 'aoi'; $('provinceField').hidden = $('districtField').hidden = $('localField').hidden = $('wardField').hidden = $('regionNote').hidden = true;
+  pick++; $('place').value = ''; $('placeField').hidden = false;
   var r = { level: 'aoi', geom: { type: 'Polygon', coordinates: [ring] }, sampled: {} };
-  nameDrawn(r, shape, ring); setRegion(r, true);
+  nameDrawn(r, ring); setRegion(r, true);
+  // Wait a moment, so that the click or tap that ended the drawing cannot press a button in the box.
+  setTimeout(function () { if (S.region === r && !$('nameBox').open) { $('nameInput').value = ''; $('nameBox').showModal(); $('nameInput').focus(); } }, 300);
 }
+$('nameForm').onsubmit = function (e) { e.preventDefault(); $('place').value = $('nameInput').value; $('place').oninput(); $('nameBox').close(); };
+$('nameSkip').onclick = function () { $('nameBox').close(); };
+$('nameBox').addEventListener('keydown', function (e) { e.stopPropagation(); });   // Esc closes only the box, not full screen
 function startDraw(kind) {
   var again = draw && draw.kind === kind; stopDraw(); if (again) return;
   var style = { color: '#c62839', weight: 2, fillOpacity: .1, interactive: false }, a, pts = [];
@@ -612,11 +653,24 @@ function changeOf(r, a, b) {
   });
 }
 function total(o) { return Object.keys(o).reduce(function (s, k) { return s + o[k]; }, 0); }
-function km(v) {
-  var a = Math.abs(v), d = a >= 1000 ? 0 : a >= 10 ? 1 : 2;
-  return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+// One unit for a whole table, chosen from its largest value. Areas are kept in km2 inside the app.
+// k: units in a km2, d: decimals in CSV and Excel (exact to one 10 m pixel)
+var UNITS = { km2: { t: 'km²', h: 'km2', k: 1, d: 4 }, ha: { t: 'ha', h: 'ha', k: 100, d: 2 }, m2: { t: 'm²', h: 'm2', k: 1e6, d: 0, whole: true },
+  ha40: { t: 'ha', h: 'ha', k: 100, d: 0, whole: true } };   // ready-made figures are stored in whole hectares
+function unitFor(r, big) { return big >= 10 ? UNITS.km2 : r.stats ? UNITS.ha40 : big >= .01 ? UNITS.ha : UNITS.m2; }
+function num(v, u) {
+  var a = +(Math.abs(v) * u.k).toFixed(6), d = u.whole || a >= 1000 ? 0 : a >= 10 ? 1 : 2, least = Math.pow(10, -d);
+  if (!a) return '0';
+  return a < least / 2 ? '<' + least : a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
-function signed(v) { return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + km(Math.abs(v)); }
+function signed(v, u) { return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + num(v, u); }
+// { class code: '30.1%' }, rounded so that the printed shares add up to exactly 100%
+function shares(o) {
+  var sum = total(o), out = {}, left = 1000;
+  var l = ORDER.filter(function (c) { return o[c] > 0; }).map(function (c) { var t = 1000 * o[c] / sum, n = Math.floor(t); left -= n; return { c: c, n: n, rest: t - n }; });
+  l.sort(function (a, b) { return b.rest - a.rest; }).forEach(function (e, i) { var n = e.n + (i < left ? 1 : 0); out[e.c] = n ? (n / 10).toFixed(1) + '%' : '<0.1%'; });
+  return out;
+}
 function pct(v) { return v >= 9.95 ? v.toFixed(0) + '%' : v >= .05 ? v.toFixed(1) + '%' : v > 0 ? '<0.1%' : '0%'; }
 function chip(c) { return '<span class="sw" style="background:' + CLASSES[c][1] + '"></span>' + CLASSES[c][0]; }
 
@@ -639,12 +693,12 @@ function showResults() {
 }
 function areaTab(r) {
   return areaOf(r, S.year).then(function (o) {
-    var sum = total(o), top = Math.max.apply(null, ORDER.map(function (c) { return o[c] || 0; })) || 1;
+    var sum = total(o), u = unitFor(r, sum), sh = shares(o), top = Math.max.apply(null, ORDER.map(function (c) { return o[c] || 0; })) || 1;
     var rows = ORDER.filter(function (c) { return o[c] > 0; }).sort(function (a, b) { return o[b] - o[a]; });
-    return '<table><thead><tr><th>' + S.year + '</th><th class="num">km²</th><th class="num">Share</th></tr></thead><tbody>' + rows.map(function (c) {
+    return '<table><thead><tr><th>' + S.year + '</th><th class="num">' + u.t + '</th><th class="num">Share</th></tr></thead><tbody>' + rows.map(function (c) {
       return '<tr><td>' + chip(c) + '<div class="bar"><i style="width:' + 100 * o[c] / top + '%;background:' + CLASSES[c][1] + '"></i></div></td><td class="num">' +
-        km(o[c]) + '</td><td class="num">' + pct(100 * o[c] / sum) + '</td></tr>';
-    }).join('') + '<tr><td>Total</td><td class="num">' + km(sum) + '</td><td></td></tr></tbody></table>';
+        num(o[c], u) + '</td><td class="num">' + sh[c] + '</td></tr>';
+    }).join('') + '<tr><td>Total</td><td class="num">' + num(sum, u) + '</td><td class="num">100%</td></tr></tbody></table>';
   });
 }
 function line(vals, w, h, pad) {
@@ -659,12 +713,12 @@ function trendAt(i) {
   var svg = $('trendChart'); if (!svg || !trend || i === trend.i) return;
   trend.i = i; svg.classList.toggle('reading', i >= 0);
   ['trendLine', 'trendDot', 'trendTip'].forEach(function (k) { $(k).toggleAttribute('hidden', i < 0); });
-  $('trendRead').textContent = i < 0 ? '' : trend.years[i] + ': ' + km(trend.vals[i]);
+  $('trendRead').textContent = i < 0 ? '' : trend.years[i] + ': ' + num(trend.vals[i], trend.u) + ' ' + trend.u.t;
   if (i < 0) return;
   var q = trend.p[i], tip = $('trendTip');
   $('trendLine').setAttribute('x1', q[0]); $('trendLine').setAttribute('x2', q[0]);
   $('trendDot').setAttribute('cx', q[0]); $('trendDot').setAttribute('cy', q[1]);
-  tip.textContent = km(trend.vals[i]); tip.setAttribute('y', q[1] - 11);
+  tip.textContent = num(trend.vals[i], trend.u); tip.setAttribute('y', q[1] - 11);
   tip.setAttribute('x', q[0]); tip.setAttribute('text-anchor', i === 0 ? 'start' : i === trend.p.length - 1 ? 'end' : 'middle');
   if (i === 0) tip.setAttribute('x', 2); if (i === trend.p.length - 1) tip.setAttribute('x', trend.w - 2);
 }
@@ -680,35 +734,37 @@ function trendTab(r) {
     var has = ORDER.filter(function (c) { return c !== 10 && all.some(function (o) { return o[c] > 0; }); });
     var c = has.indexOf(S.trendClass) < 0 ? has[0] : S.trendClass, v = function (k) { return all.map(function (o) { return o[k] || 0; }); };
     var vals = v(c), W = 312, H = 150, p = line(vals, W, H, [22, 14, 40, 14]), hi = vals.indexOf(Math.max.apply(null, vals)), lo = vals.indexOf(Math.min.apply(null, vals));
-    trend = { p: p, vals: vals, years: Y, i: -1, w: W, h: H };
+    var u = unitFor(r, total(all[0]));
+    trend = { p: p, u: u, vals: vals, years: Y, i: -1, w: W, h: H };
     var svg = '<svg id="trendChart" tabindex="0" viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + CLASSES[c][0] + ' area by year. Use the left and right arrow keys to read each year.">' +
       '<line id="trendLine" y1="16" y2="' + (H - 18) + '" hidden/>' +
       '<polyline fill="none" stroke="' + CLASSES[c][1] + '" stroke-width="2.5" points="' + p.map(function (q) { return q.join(); }).join(' ') + '"/>' +
       p.map(function (q, i) {
         return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="4" fill="' + CLASSES[c][1] + '" stroke="#fff"></circle>' +
           '<text x="' + q[0] + '" y="' + (H - 4) + '" text-anchor="middle">\u2019' + String(Y[i]).slice(2) + '</text>' +
-          (i === hi || i === lo ? '<text class="ends" x="' + q[0] + '" y="' + (i === hi ? q[1] - 9 : q[1] + 17) + '" text-anchor="' + (i === 0 ? 'start' : i === Y.length - 1 ? 'end' : 'middle') + '">' + km(vals[i]) + '</text>' : '');
+          (i === hi || i === lo ? '<text class="ends" x="' + q[0] + '" y="' + (i === hi ? q[1] - 9 : q[1] + 17) + '" text-anchor="' + (i === 0 ? 'start' : i === Y.length - 1 ? 'end' : 'middle') + '">' + num(vals[i], u) + '</text>' : '');
       }).join('') + '<circle id="trendDot" r="6.5" fill="' + CLASSES[c][1] + '" hidden/><text id="trendTip" hidden></text></svg>';
-    return '<p class="sub trend-head"><span>' + chip(c) + ', km²</span><span id="trendRead" aria-live="polite"></span></p>' + svg + '<table><thead><tr><th>Choose a class</th><th></th><th class="num">' + Y[0] + '</th><th class="num">' +
+    return '<p class="sub trend-head"><span>' + chip(c) + ', ' + u.t + '</span><span id="trendRead" aria-live="polite"></span></p>' + svg + '<table><thead><tr><th>Choose a class</th><th></th><th class="num">' + Y[0] + '</th><th class="num">' +
       Y[Y.length - 1] + '</th></tr></thead><tbody>' + has.map(function (k) {
         var w = v(k), s = line(w, 54, 18, [3, 2, 3, 2]);
         return '<tr class="' + (k === c ? 'on' : '') + '"><td><button type="button" class="pick" data-class="' + k + '">' + chip(k) + '</button></td><td><svg width="54" height="18" aria-hidden="true"><polyline fill="none" stroke="#4f5b53" stroke-width="1.5" points="' +
-          s.map(function (q) { return q.join(); }).join(' ') + '"/></svg></td><td class="num">' + km(w[0]) + '</td><td class="num">' + km(w[w.length - 1]) + '</td></tr>';
+          s.map(function (q) { return q.join(); }).join(' ') + '"/></svg></td><td class="num">' + num(w[0], u) + '</td><td class="num">' + num(w[w.length - 1], u) + '</td></tr>';
       }).join('') + '</tbody></table><p class="hint">Each line uses its own scale, which does not start at zero. Small yearly changes can be mapping error.</p>';
   });
 }
+function changeUnit(r, moves) { return unitFor(r, moves.reduce(function (s, m) { return s + m[2]; }, 0)); }
 function changeTab(r) {
   if (S.from === S.to) return areaOf(r, S.to).then(function () { return '<p class="hint">Choose two different years.</p>'; });
   return Promise.all([areaOf(r, S.from), areaOf(r, S.to), changeOf(r, S.from, S.to)]).then(function (x) {
     var moved = x[2].reduce(function (s, m) { return s + m[2]; }, 0);
     var net = ORDER.map(function (c) { return [c, (x[1][c] || 0) - (x[0][c] || 0)]; }).filter(function (n) { return x[0][n[0]] || x[1][n[0]]; });
-    var big = Math.max.apply(null, net.map(function (n) { return Math.abs(n[1]); })) || 1;
+    var big = Math.max.apply(null, net.map(function (n) { return Math.abs(n[1]); })) || 1, u = changeUnit(r, x[2]);
     return '<p class="sub">Net change, ' + S.from + ' to ' + S.to + '</p><table><tbody>' + net.map(function (n) {
       return '<tr><td>' + chip(n[0]) + '<div class="bar"><i style="width:' + 100 * Math.abs(n[1]) / big + '%;background:' + (n[1] < 0 ? '#b4532a' : '#2f7a4f') +
-        '"></i></div></td><td class="num">' + signed(n[1]) + ' km²</td></tr>';
-    }).join('') + '</tbody></table><p class="sub">Largest conversions</p><table><thead><tr><th>From</th><th>To</th><th class="num">km²</th></tr></thead><tbody>' +
-      x[2].slice(0, 10).map(function (m) { return '<tr><td>' + chip(m[0]) + '</td><td>' + chip(m[1]) + '</td><td class="num">' + km(m[2]) + '</td></tr>'; }).join('') +
-      '</tbody></table><p class="hint">' + km(moved) + ' km² (' + pct(100 * moved / total(x[0])) + ') changed class. Part of this is mapping error, not real change on the ground.</p>';
+        '"></i></div></td><td class="num">' + signed(n[1], u) + ' ' + u.t + '</td></tr>';
+    }).join('') + '</tbody></table><p class="sub">Largest conversions</p><table><thead><tr><th>From</th><th>To</th><th class="num">' + u.t + '</th></tr></thead><tbody>' +
+      x[2].slice(0, 10).map(function (m) { return '<tr><td>' + chip(m[0]) + '</td><td>' + chip(m[1]) + '</td><td class="num">' + num(m[2], u) + '</td></tr>'; }).join('') +
+      '</tbody></table><p class="hint">' + num(moved, u) + ' ' + u.t + ' (' + pct(100 * moved / total(x[0])) + ') changed class. Part of this is mapping error, not real change on the ground.</p>';
   });
 }
 $('results').addEventListener('pointermove', trendMove);
@@ -730,7 +786,11 @@ $('showChange').onclick = function () { S.mode = S.mode === 'change' ? 'cover' :
 $('showSwipe').onclick = function () { S.mode = S.mode === 'swipe' ? 'cover' : 'swipe'; drawCover(); };
 
 /* -------------------------------- downloads ------------------------------ */
-function setDl(t, err) { $('dlStatus').textContent = t || 'Made in your browser for the selected region and year.'; $('dlStatus').className = 'hint' + (err ? ' error' : ''); }
+var toastTimer;
+function setDl(t, state) {   // state: 'work' stays until the next message
+  var e = $('toast'); clearTimeout(toastTimer); e.textContent = t || ''; e.hidden = !t; e.className = state === true ? 'error' : '';
+  if (t && state !== 'work') toastTimer = setTimeout(function () { e.hidden = true; }, state === true ? 12000 : 8000);
+}
 function save(blob, name) {
   var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
@@ -738,66 +798,158 @@ function save(blob, name) {
 function slug(s) { return s.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, ''); }
 function nice(x) { var p = Math.pow(10, Math.floor(Math.log10(x))); return [5, 2, 1].map(function (s) { return s * p; }).find(function (s) { return s <= x; }) || p; }
 
-function makeMap(r, year, fmt) {
-  var W = 2000, pad = 60, top = 200, a = merc(r.box[0], r.box[1]), b = merc(r.box[2], r.box[3]);
-  var res = Math.max((b[0] - a[0]) / (W - 2 * pad), (b[1] - a[1]) / 2200), w = Math.ceil((b[0] - a[0]) / res), h = Math.ceil((b[1] - a[1]) / res);
+/* Printable map on an A4 page at 300 dpi. */
+var FONT = 'px Inter, "Segoe UI", Arial, sans-serif', DPI = 300;
+var BOUNDARY_CREDIT = 'Boundaries: Survey Department of Nepal and UN RCO via HDX, CC BY-IGO; Limpiyadhura area: nepali-geo-pro-max, MIT';
+function writer(g) {   // one line of text, made smaller when it would be wider than `max`
+  return function (t, size, weight, x, y, max) {
+    do { g.font = weight + ' ' + size + FONT; size -= 2; } while (g.measureText(t).width > max && size > 14); g.fillText(t, x, y);
+  };
+}
+function wrap(g, t, max) {
+  var fit = function (max) {
+    var out = [''];
+    t.split(' ').forEach(function (w) { var n = out[out.length - 1]; if (n && g.measureText(n + ' ' + w).width > max) out.push(w); else out[out.length - 1] = n ? n + ' ' + w : w; });
+    return out;
+  };
+  // Even out the lines, so that no single word is left on the last one
+  var lines = fit(max), even = fit(Math.min(max, g.measureText(t).width / lines.length * 1.1));
+  return even.length === lines.length ? even : lines;
+}
+function dms(v, ax) {
+  var s = Math.round(Math.abs(v) * 3600), two = function (n) { return (n < 10 ? '0' : '') + n; };
+  return Math.floor(s / 3600) + '\u00b0' + two(Math.floor(s / 60) % 60) + "'" + two(s % 60) + '"' + (v < 0 ? ax[1] : ax[0]);
+}
+// Round positions between lo and hi, about `n` of them, in whole seconds of arc
+function gridSteps(lo, hi, n) {
+  var steps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 18000], out = [];
+  var st = steps.find(function (s) { return (hi - lo) * 3600 / s <= n; }) || 36000;
+  for (var k = Math.ceil(lo * 3600 / st); k * st <= hi * 3600; k++) out.push(k * st / 3600);
+  return out;
+}
+// Where the selected area is in Nepal
+function drawInset(g, r, cx, top, w, maxH) {
+  var nb = geomBox(bounds.nepal[0].geometry), p = merc(nb[0], nb[1]), q = merc(nb[2], nb[3]);
+  var pad = 22, res = Math.max((q[0] - p[0]) / (w - 2 * pad), (q[1] - p[1]) / (maxH - 2 * pad)), h = Math.round((q[1] - p[1]) / res) + 2 * pad;
+  g.save(); g.translate(cx - w / 2, top); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#16211b'; g.lineWidth = 3; g.strokeRect(0, 0, w, h);
+  g.translate(w / 2 - (q[0] - p[0]) / res / 2, pad); g.lineJoin = 'round';
+  bounds.province.forEach(function (f) { tracePath(g, projectRings(f.geometry, merc), p[0], q[1], res); g.fillStyle = '#f3f3ee'; g.fill('evenodd'); g.strokeStyle = '#7d857f'; g.lineWidth = 2; g.stroke(); });
+  tracePath(g, r.rings, p[0], q[1], res); g.fillStyle = '#e01b1b'; g.fill('evenodd'); g.strokeStyle = '#8f1010'; g.lineWidth = 2; g.stroke();
+  // Ring a place that would be too small to notice.
+  var a = merc(r.box[0], r.box[1]), b = merc(r.box[2], r.box[3]), size = Math.max(b[0] - a[0], b[1] - a[1]) / res;
+  if (size < 40) { g.beginPath(); g.arc(((a[0] + b[0]) / 2 - p[0]) / res, (q[1] - (a[1] + b[1]) / 2) / res, Math.max(20, size * .75 + 8), 0, 7); g.strokeStyle = '#e01b1b'; g.lineWidth = 4; g.stroke(); }
+  g.restore(); return h;
+}
+function makeMap(r, year) { return areaOf(r, year).then(function (area) { return drawMap(r, year, area); }); }
+function drawMap(r, year, area) {
+  var a = merc(r.box[0], r.box[1]), b = merc(r.box[2], r.box[3]), tall = (b[1] - a[1]) / (b[0] - a[0]) > 1.05;
+  var W = tall ? 2480 : 3508, H = tall ? 3508 : 2480, fx = 210, fy = 340, fw = W - 420;
+  // Legend: each class with area and share, then the total. A tall page gives up map height for long legends.
+  var sum = total(area), present = ORDER.filter(function (c) { return area[c] > 0; }), rows = tall ? 99 : 5, fh = H - fy - 730 - (tall ? Math.max(0, present.length - 4) * 64 : 0);
+  var res = Math.max((b[0] - a[0]) / (fw * .92), (b[1] - a[1]) / (fh * .92)), w = Math.ceil((b[0] - a[0]) / res), h = Math.ceil((b[1] - a[1]) / res);
+  var ox = fx + Math.round((fw - w) / 2), oy = fy + Math.round((fh - h) / 2), left = a[0] - (ox - fx) * res, topY = b[1] + (oy - fy) * res;
   var quick = res >= 2 * WORLD / (256 * Math.pow(2, meta.tileMaxZoom)) * .95 && r.stats;
   var N = 1000, q = new Queue(3), jobs = [], done = 0, body = document.createElement('canvas'); body.width = w; body.height = h;
   var bg = body.getContext('2d');
   for (var y = 0; y < h; y += N) for (var x = 0; x < w; x += N) jobs.push([x, y, Math.min(N, w - x), Math.min(N, h - y)]);
-  return Promise.all([areaOf(r, year)].concat(jobs.map(function (j) {
+  return Promise.all(jobs.map(function (j) {
     return q.add(function () {
       return (quick ? quickGrid(year, a[0] + j[0] * res, b[1] - j[1] * res, res, j[2], j[3])
         : sampleGrid(year, 'merc', a[0] + j[0] * res, b[1] - j[1] * res, res, j[2], j[3])).then(function (g) {
         var im = bg.createImageData(j[2], j[3]);
         for (var i = 0; i < g.length; i++) { var c = RGB[g[i]]; if (c) { im.data.set(c, i * 4); im.data[i * 4 + 3] = 255; } }
-        bg.putImageData(im, j[0], j[1]); setDl('Making the map… ' + Math.round(100 * ++done / jobs.length) + '%');
+        bg.putImageData(im, j[0], j[1]); setDl('Making the map… ' + Math.round(100 * ++done / jobs.length) + '%', 'work');
       });
     });
-  }))).then(function (o) {
-    var area = o[0], sum = total(area);
+  })).then(function () {
     bg.globalCompositeOperation = 'destination-in'; tracePath(bg, r.rings, a[0], b[1], res); bg.fill('evenodd');
-    var present = ORDER.filter(function (c) { return area[c] > sum * .0001; }), cols = present.length > 5 ? 2 : 1, rows = Math.ceil(present.length / cols);
-    var ly = top + h + 60, H = ly + Math.max(60 + rows * 46, 190) + 110;
-    var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), F = 'px Inter, "Segoe UI", Arial, sans-serif';
-    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-    var mx = (W - w) / 2; g.drawImage(body, mx, top);
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'), fit = writer(g), ink = '#16211b';
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(body, ox, oy);
     // inner boundaries, then the outline
-    g.save(); g.translate(mx, top); g.lineJoin = 'round';
+    g.save(); g.translate(ox, oy); g.lineJoin = 'round';
     var inner = r.level === 'nepal' ? bounds.province : r.level === 'province' ? bounds.district.filter(function (f) { return f.properties.parent === r.id; }) : [];
-    g.strokeStyle = '#26352c'; g.lineWidth = 1.5;
+    g.strokeStyle = '#26352c'; g.lineWidth = 2.5;
     inner.forEach(function (f) { tracePath(g, projectRings(f.geometry, merc), a[0], b[1], res); g.stroke(); });
-    g.strokeStyle = '#c62839'; g.lineWidth = 3; tracePath(g, r.rings, a[0], b[1], res); g.stroke(); g.restore();
-    // title and source
-    var fit = function (t, size, weight, x, y, max) {
-      do { g.font = weight + ' ' + size + F; size -= 2; } while (g.measureText(t).width > max && size > 14); g.fillText(t, x, y);
-    };
-    g.fillStyle = '#16211b'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    fit('Land Cover Map of ' + (r.id ? r.name : 'a ' + r.name) + ' ' + year, 52, 700, W / 2, 70, 1560);
-    fit('Source: ' + SOURCE, 28, 400, W / 2, 130, 1560);
-    // north arrow
-    var ax = W - 120; g.beginPath();
-    [[0, 20], [46, 100], [18, 100], [18, 150], [-18, 150], [-18, 100], [-46, 100]].forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](ax + p[0], p[1]); });
-    g.closePath(); g.lineWidth = 4; g.strokeStyle = '#16211b'; g.stroke(); fit('N', 34, 700, ax, 176, 60);
-    // legend
-    g.textAlign = 'left'; fit('Legend', 32, 700, pad, ly, 400); g.lineWidth = 1;
-    present.forEach(function (k, i) {
-      var x = pad + Math.floor(i / rows) * 360, y = ly + 36 + (i % rows) * 46;
-      g.fillStyle = CLASSES[k][1]; g.fillRect(x, y, 46, 32); g.strokeStyle = '#555'; g.strokeRect(x, y, 46, 32);
-      g.fillStyle = '#16211b'; fit(CLASSES[k][0], 26, 400, x + 60, y + 17, 290);
+    g.strokeStyle = '#c62839'; g.lineWidth = 5; tracePath(g, r.rings, a[0], b[1], res); g.stroke(); g.restore();
+    // coordinate grid: faint lines, ticks and labels on all four sides
+    var lon = function (px) { return (left + (px - fx) * res) / R * 180 / Math.PI; }, lat = function (py) { return mercLat(topY - (py - fy) * res); };
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    var rule = function (x1, y1, x2, y2, faint) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = faint ? 'rgba(22,33,27,.2)' : ink; g.lineWidth = faint ? 2 : 3; g.stroke(); };
+    g.fillStyle = ink;
+    gridSteps(lon(fx), lon(fx + fw), tall ? 5 : 6).forEach(function (v) {
+      var X = fx + (merc(v, 0)[0] - left) / res, t = dms(v, 'EW'); rule(X, fy, X, fy + fh, true); rule(X, fy - 14, X, fy); rule(X, fy + fh, X, fy + fh + 14);
+      if (X > fx + 40 && X < fx + fw - 40) { fit(t, 32, 400, X, fy - 36, 400); fit(t, 32, 400, X, fy + fh + 38, 400); }
     });
-    // scale
-    var ground = res * Math.cos(mercLat((a[1] + b[1]) / 2) * Math.PI / 180), bar = nice(520 * ground / 1000), bw = bar * 1000 / ground, bx = W * .7 - bw / 2, by = ly + 70;
+    gridSteps(lat(fy + fh), lat(fy), tall ? 6 : 4).forEach(function (v) {
+      var Y = fy + (topY - merc(0, v)[1]) / res, t = dms(v, 'NS'); rule(fx, Y, fx + fw, Y, true); rule(fx - 14, Y, fx, Y); rule(fx + fw, Y, fx + fw + 14, Y);
+      if (Y > fy + 90 && Y < fy + fh - 90) [fx - 38, fx + fw + 38].forEach(function (X) { g.save(); g.translate(X, Y); g.rotate(-Math.PI / 2); fit(t, 32, 400, 0, 0, 400); g.restore(); });
+    });
+    g.strokeStyle = ink; g.lineWidth = 4; g.strokeRect(fx, fy, fw, fh);
+    // title, source and north arrow
+    fit('Land Cover Map of ' + inTitle(r) + ' ' + year, 84, 700, W / 2, 120, W - 700);
+    fit('Source: ' + SOURCE, 44, 400, W / 2, 218, W - 700);
+    var ax = W - 210; g.beginPath();
+    [[0, 45], [52, 135], [20, 135], [20, 190], [-20, 190], [-20, 135], [-52, 135]].forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](ax + p[0], p[1]); });
+    g.closePath(); g.lineWidth = 5; g.stroke(); fit('N', 48, 700, ax, 226, 80);
+    // legend
+    var ly = fy + fh + 118, u = unitFor(r, sum), sh = shares(area), wide = 0, end = fx;
+    var items = present.map(function (k) { return [k, CLASSES[k][0] + ' (' + num(area[k], u) + ' ' + u.t + ' - ' + sh[k] + ')']; }).concat([[0, 'Total (' + num(sum, u) + ' ' + u.t + ' - 100%)']]);
+    g.textAlign = 'left'; fit('Legend', 46, 700, fx, ly, 500); g.font = '400 38' + FONT;
+    items.forEach(function (t) { wide = Math.max(wide, Math.min(840, 82 + g.measureText(t[1]).width)); });
+    items.forEach(function (t, i) {
+      var x = fx + Math.floor(i / rows) * (wide + 50), y = ly + 46 + (i % rows) * 64; end = x + wide;
+      if (t[0]) { g.fillStyle = CLASSES[t[0]][1]; g.fillRect(x, y, 64, 44); g.strokeStyle = '#555'; g.lineWidth = 2; g.strokeRect(x, y, 64, 44); }
+      g.fillStyle = ink; fit(t[1], 38, t[0] ? 400 : 700, x + 82, y + 24, wide - 82);
+    });
     g.textAlign = 'center';
-    var den = ground / (.0254 / 300); den = Math.round(den / 1000) * 1000 || 1000;
-    fit('1 : ' + den.toLocaleString('en-US') + ' when printed at 300 dpi', 26, 400, W * .7, ly + 25, 700);
-    for (var i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#fff' : '#16211b'; g.fillRect(bx + i * bw / 4, by, bw / 4, 18); }
-    g.strokeStyle = '#16211b'; g.lineWidth = 2; g.strokeRect(bx, by, bw, 18); g.fillStyle = '#16211b';
+    // inset
+    if (r.level !== 'nepal') { var ix = tall ? 1420 : Math.max(W / 2, (end + W - fx - 680) / 2), ih = drawInset(g, r, ix, ly - 26, tall ? 540 : 580, 390); g.fillStyle = ink; fit('Location in Nepal', 32, 400, ix, ly + ih + 4, 500); }
+    // scale
+    var ground = res * Math.cos(mercLat((a[1] + b[1]) / 2) * Math.PI / 180), bar = nice((tall ? 500 : 640) * ground / 1000), bw = bar * 1000 / ground, sx = W - fx - (tall ? 280 : 360), bx = sx - bw / 2, by = ly + 78;
+    var den = ground / (.0254 / DPI), st = Math.pow(10, Math.floor(Math.log10(den)) - 2); den = Math.round(den / st) * st;
+    fit('Scale 1 : ' + den.toLocaleString('en-US') + ' on A4 paper', 38, 400, sx, ly + 4, 560);
+    for (var i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#fff' : ink; g.fillRect(bx + i * bw / 4, by, bw / 4, 26); }
+    g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(bx, by, bw, 26); g.fillStyle = ink;
     var u = bar < 1 ? [1000, ' m'] : [1, ' km'];
-    fit('0', 24, 400, bx, by + 44, 80); fit(String(+(bar * u[0] / 2).toFixed(2)), 24, 400, bx + bw / 2, by + 44, 90); fit(+(bar * u[0]).toFixed(2) + u[1], 24, 400, bx + bw, by + 44, 140);
-    fit('Downloaded from ' + APP.name + ', available at ' + APP.url, 26, 400, W / 2, H - 70, 1800);
-    fit('Land cover \u00a9 Impact Observatory and Esri, CC BY 4.0. Boundaries: Survey Department of Nepal and UN RCO via HDX, CC BY-IGO; Limpiyadhura area: nepali-geo-pro-max, MIT.', 20, 400, W / 2, H - 32, 1800);
-    return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('The image could not be made.')); }, fmt === 'png' ? 'image/png' : 'image/jpeg', .93); });
+    fit('0', 34, 400, bx, by + 62, 80); fit(String(+(bar * u[0] / 2).toFixed(2)), 34, 400, bx + bw / 2, by + 62, 120); fit(+(bar * u[0]).toFixed(2) + u[1], 34, 400, bx + bw, by + 62, 190);
+    fit('Coordinates: WGS 84. Drawn in Web Mercator.', 28, 400, sx, by + 130, 560);
+    // credits
+    fit('Downloaded from ' + APP.name + ', available at ' + APP.url, 40, 700, W / 2, H - 172, W - 400);
+    g.font = '400 30' + FONT;
+    wrap(g, 'Land cover \u00a9 Impact Observatory and Esri, CC BY 4.0. ' + (r.level === 'ward' ? 'Wards: Survey Department of Nepal via onlinegistools.com. ' : '') + BOUNDARY_CREDIT + '.', W - 420).forEach(function (t, i) { g.fillText(t, W / 2, H - 118 + i * 38); });
+    return c;
+  });
+}
+
+/* Canvas to PNG, JPEG or PDF bytes. All carry 300 dpi, so the printed scale is right. */
+var CRC = [];
+for (var cn = 0; cn < 256; cn++) { var cc = cn; for (var ck = 0; ck < 8; ck++) cc = cc & 1 ? 0xEDB88320 ^ (cc >>> 1) : cc >>> 1; CRC[cn] = cc; }
+function crc32(u) { var c = -1; for (var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return ~c >>> 0; }
+function canvasBytes(c, type, quality) {
+  return new Promise(function (ok, no) { c.toBlob(function (b) { b ? ok(b) : no(new Error('the image could not be made')); }, type, quality); })
+    .then(function (b) { return b.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); });
+}
+function exportCanvas(c, fmt) {
+  if (fmt === 'png') return canvasBytes(c, 'image/png').then(function (u) {
+    var h = new Uint8Array(21), v = new DataView(h.buffer), ppm = Math.round(DPI / .0254);
+    v.setUint32(0, 9); h.set([112, 72, 89, 115], 4); v.setUint32(8, ppm); v.setUint32(12, ppm); h[16] = 1; v.setUint32(17, crc32(h.subarray(4, 17)));
+    return new Blob([u.subarray(0, 33), h, u.subarray(33)], { type: 'image/png' });
+  });
+  return canvasBytes(c, 'image/jpeg', .93).then(function (u) {
+    if (u[6] === 74 && u[7] === 70) u.set([1, DPI >> 8, DPI & 255, DPI >> 8, DPI & 255], 13);   // JFIF density
+    if (fmt === 'jpg') return new Blob([u], { type: 'image/jpeg' });
+    // One A4 page holding the image at 300 dpi, or smaller if it would not fit.
+    var land = c.width > c.height, pw = land ? 841.89 : 595.28, ph = land ? 595.28 : 841.89, k = Math.min(72 / DPI, pw / c.width, ph / c.height), w = c.width * k, h = c.height * k;
+    var y = Math.min(ph - h, Math.max((ph - h) / 2, ph - h - 36)), page = 'q ' + [w, 0, 0, h, (pw - w) / 2, y].map(function (n) { return n.toFixed(2); }).join(' ') + ' cm /I Do Q';
+    var enc = new TextEncoder(), parts = [], at = 0, offs = [], add = function (p) { p = typeof p === 'string' ? enc.encode(p) : p; parts.push(p); at += p.length; };
+    var obj = function (n, t) { offs[n] = at; add(n + ' 0 obj\n' + t); };
+    add('%PDF-1.4\n');
+    obj(1, '<</Type/Catalog/Pages 2 0 R>>\nendobj\n'); obj(2, '<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n');
+    obj(3, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + pw + ' ' + ph + ']/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>\nendobj\n');
+    obj(4, '<</Length ' + page.length + '>>\nstream\n' + page + '\nendstream\nendobj\n');
+    obj(5, '<</Type/XObject/Subtype/Image/Width ' + c.width + '/Height ' + c.height + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + u.length + '>>\nstream\n'); add(u); add('\nendstream\nendobj\n');
+    var xref = at; add('xref\n0 6\n0000000000 65535 f \n' + offs.slice(1).map(function (o) { return String(o).padStart(10, '0') + ' 00000 n \n'; }).join('') + 'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n' + xref + '\n%%EOF');
+    return new Blob(parts, { type: 'application/pdf' });
   });
 }
 
@@ -847,13 +999,11 @@ function dbf(rows) {
 }
 /* A plain ZIP without further compression; the GeoTIFF is already compressed. */
 function zip(list) {
-  var table = [], parts = [], dir = [], pos = 0, size = 0, d = new Date();
-  for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; table[n] = c; }
+  var parts = [], dir = [], pos = 0, size = 0, d = new Date();
   var time = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, date = d.getFullYear() - 1980 << 9 | d.getMonth() + 1 << 5 | d.getDate();
   list.forEach(function (f) {
-    var name = new TextEncoder().encode(f[0]), u = f[1], crc = -1;
-    for (var i = 0; i < u.length; i++) crc = table[(crc ^ u[i]) & 255] ^ (crc >>> 8);
-    var same = function (v, o) { [[0, 20], [2, 0x800], [4, 0], [6, time], [8, date]].forEach(function (x) { v.setUint16(o + x[0], x[1], true); }); v.setUint32(o + 10, ~crc >>> 0, true); v.setUint32(o + 14, u.length, true); v.setUint32(o + 18, u.length, true); v.setUint16(o + 22, name.length, true); };
+    var name = new TextEncoder().encode(f[0]), u = f[1], crc = crc32(u);
+    var same = function (v, o) { [[0, 20], [2, 0x800], [4, 0], [6, time], [8, date]].forEach(function (x) { v.setUint16(o + x[0], x[1], true); }); v.setUint32(o + 10, crc, true); v.setUint32(o + 14, u.length, true); v.setUint32(o + 18, u.length, true); v.setUint16(o + 22, name.length, true); };
     var h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); same(h, 4);
     var e = new DataView(new ArrayBuffer(46)); e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); same(e, 6); e.setUint32(42, pos, true);
     parts.push(h.buffer, name, u); dir.push(e.buffer, name); pos += 30 + name.length + u.length; size += 46 + name.length;
@@ -896,7 +1046,7 @@ function writeTiff(data, G, text, rat) {
 function makeTiff(r, year, base) {
   return needLibs().then(function () {
     var G = utmGrid(r, MAX_PIXELS);
-    return readRegion(G, year, function (f) { setDl('Reading ' + G.res + ' m data… ' + Math.round(f * 100) + '%'); }).then(function (d) {
+    return readRegion(G, year, function (f) { setDl('Reading ' + G.res + ' m data… ' + Math.round(f * 100) + '%', 'work'); }).then(function (d) {
       var rows = classRows(d, G.res), names = ORDER.slice().sort(function (a, b) { return a - b; }).map(function (c) { return c + '=' + CLASSES[c][0]; }).join('; ');
       return writeTiff(d, G, 'Land cover ' + year + ', ' + r.name + '. Classes: 0=No data; ' + names + '. Source: Impact Observatory and Esri, CC BY 4.0. Clipped by ' + APP.name + '.', ratXml(rows)).then(function (b) { return b.arrayBuffer(); }).then(function (b) {
         var file = base + '_' + G.res + 'm', enc = new TextEncoder();
@@ -905,31 +1055,170 @@ function makeTiff(r, year, base) {
     });
   });
 }
-function makeCsv(r) {
-  var Y = meta.years;
-  return Promise.all(Y.map(function (y) { return areaOf(r, y); })).then(function (all) {
-    var rows = [['Region', 'Class'].concat(Y.map(function (y) { return y + ' (km2)'; }))];
-    ORDER.forEach(function (c) {
-      if (all.some(function (o) { return o[c] > 0; })) rows.push(['"' + r.name + '"', CLASSES[c][0]].concat(all.map(function (o) { return (o[c] || 0).toFixed(3); })));
-    });
-    return new Blob(['\ufeff' + rows.map(function (q) { return q.join(','); }).join('\r\n')], { type: 'text/csv' });
+/* What the open tab shows, as plain tables: { title, file, tables: [{ name, head, rows }] } */
+function tabData(r) {
+  var Y = meta.years, last = Y[Y.length - 1], label = function (c) { return CLASSES[c][0]; }, n = function (v, u) { return +((v || 0) * u.k).toFixed(u.d); };
+  if (S.tab === 'area') return areaOf(r, S.year).then(function (o) {
+    var sum = total(o), u = unitFor(r, sum), cs = ORDER.filter(function (c) { return o[c] > 0; }).sort(function (a, b) { return o[b] - o[a]; });
+    return { kind: 'area', unit: u, title: 'Land cover of ' + inTitle(r) + ', ' + S.year, file: 'area_' + slug(r.name) + '_' + S.year, codes: cs, vals: o, sum: sum,
+      tables: [{ name: 'Area ' + S.year, head: ['Class', 'Area (' + u.h + ')', 'Share (%)'], rows: cs.map(function (c) { return [label(c), n(o[c], u), +(100 * o[c] / sum).toFixed(2)]; }).concat([['Total', n(sum, u), 100]]) }] };
+  });
+  if (S.tab === 'trend') return Promise.all(Y.map(function (y) { return areaOf(r, y); })).then(function (all) {
+    var cs = ORDER.filter(function (c) { return all.some(function (o) { return o[c] > 0; }); }), has = cs.filter(function (c) { return c !== 10; }), c = has.indexOf(S.trendClass) < 0 ? has[0] : S.trendClass;
+    var u = unitFor(r, total(all[0]));
+    return { kind: 'trend', unit: u, title: CLASSES[c][0] + ' in ' + inTitle(r) + ', ' + Y[0] + ' to ' + last, file: 'trend_' + slug(r.name) + '_' + Y[0] + '-' + last, code: c, codes: cs, all: all,
+      tables: [{ name: 'Area by year (' + u.h + ')', head: ['Class, ' + u.h].concat(Y), rows: cs.map(function (k) { return [label(k)].concat(all.map(function (o) { return n(o[k], u); })); }) }] };
+  });
+  if (S.from === S.to) return Promise.reject(new Error('choose two different years'));
+  return Promise.all([areaOf(r, S.from), areaOf(r, S.to), changeOf(r, S.from, S.to)]).then(function (x) {
+    var cs = ORDER.filter(function (c) { return x[0][c] || x[1][c]; }), net = cs.map(function (c) { return (x[1][c] || 0) - (x[0][c] || 0); });
+    var u = changeUnit(r, x[2]), t = ' (' + u.h + ')';
+    return { kind: 'change', unit: u, title: 'Land cover change in ' + inTitle(r) + ', ' + S.from + ' to ' + S.to, file: 'change_' + slug(r.name) + '_' + S.from + '-' + S.to, codes: cs, net: net, moves: x[2],
+      tables: [{ name: 'Net change', head: ['Class', S.from + t, S.to + t, 'Net change' + t], rows: cs.map(function (c, i) { return [label(c), n(x[0][c], u), n(x[1][c], u), n(net[i], u)]; }) },
+        { name: 'Conversions', head: ['From (' + S.from + ')', 'To (' + S.to + ')', 'Area' + t], rows: x[2].map(function (m) { return [label(m[0]), label(m[1]), n(m[2], u)]; }) }] };
   });
 }
-function download(kind) {
-  var r = S.region, y = S.year, base, btns = document.querySelectorAll('[data-dl]');
-  btns.forEach(function (b) { b.disabled = true; }); setDl('Preparing…');
-  var job = Promise.resolve(r.named).then(function () {
-    base = 'landcover_' + slug(r.name) + '_' + y;
-    return kind === 'csv' ? makeCsv(r).then(function (b) { save(b, 'landcover_' + slug(r.name) + '_' + meta.years[0] + '-' + meta.years[meta.years.length - 1] + '.csv'); return 'CSV saved, all years.'; })
-    : kind === 'tif' ? makeTiff(r, y, base).then(function (t) {
+function countedAt(r) { return 'Areas counted at ' + (r.stats ? 40 : r.grid.res) + ' m. Rangeland includes grass and shrub.'; }
+function makeCsv(r) {
+  return tabData(r).then(function (d) {
+    var cell = function (v) { return typeof v === 'string' ? '"' + v.replace(/"/g, '""') + '"' : v; }, line = function (q) { return q.map(cell).join(','); };
+    return { file: d.file, blob: new Blob(['\ufeff' + d.tables.map(function (t) {
+      return [line(['Region'].concat(t.head))].concat(t.rows.map(function (q) { return line([r.name].concat(q)); })).join('\r\n');
+    }).join('\r\n\r\n')], { type: 'text/csv' }) };
+  });
+}
+function makeXlsx(r) {
+  return tabData(r).then(function (d) {
+    var sheets = d.tables.concat([{ name: 'About', head: ['About', ''], rows: [['Title', d.title], ['Region', r.name], ['Source', SOURCE + ', CC BY 4.0'], ['Boundaries', BOUNDARY_CREDIT + (r.level === 'ward' ? '; wards: Survey Department of Nepal via onlinegistools.com' : '')], ['Counting', countedAt(r)], ['Downloaded from', APP.name + ', ' + APP.url]] }]);
+    var x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'http://schemas.openxmlformats.org/', enc = new TextEncoder();
+    var row = function (q, i) {
+      return '<row r="' + (i + 1) + '">' + q.map(function (v, k) {
+        var at = ' r="' + String.fromCharCode(65 + k) + (i + 1) + '"' + (i ? '' : ' s="1"');
+        return typeof v === 'number' ? '<c' + at + '><v>' + v + '</v></c>' : '<c' + at + ' t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
+      }).join('') + '</row>';
+    };
+    var f = [['[Content_Types].xml', '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        sheets.map(function (t, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '</Types>'],
+      ['_rels/.rels', '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + NS + 'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', '<workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + NS + 'officeDocument/2006/relationships"><sheets>' + sheets.map(function (t, i) { return '<sheet name="' + esc(t.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', '<Relationships xmlns="' + NS + 'package/2006/relationships">' + sheets.map(function (t, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + NS + 'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') + '<Relationship Id="rId99" Type="' + NS + 'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/styles.xml', '<styleSheet xmlns="' + NS + 'spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf fontId="0" xfId="0"/><xf fontId="1" xfId="0" applyFont="1"/></cellXfs></styleSheet>']]
+      .concat(sheets.map(function (t, i) {
+        return ['xl/worksheets/sheet' + (i + 1) + '.xml', '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><cols><col min="1" max="1" width="24" customWidth="1"/><col min="2" max="12" width="' + (t.name === 'About' ? 90 : 17) + '" customWidth="1"/></cols><sheetData>' + [t.head].concat(t.rows).map(row).join('') + '</sheetData></worksheet>'];
+      }));
+    return zip(f.map(function (e) { return [e[0], enc.encode(x + e[1])]; })).arrayBuffer().then(function (b) {
+      return { file: d.file, blob: new Blob([b], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) };
+    });
+  });
+}
+/* The open tab as a picture: chart, table and source. */
+function makeFigure(r) {
+  return tabData(r).then(function (d) {
+    var W = 2100, M = 110, c = document.createElement('canvas'), g = c.getContext('2d'), fit = writer(g), ink = '#16211b', soft = '#4f5b53', y = 0;
+    var moves = d.kind === 'change' ? d.moves.slice(0, 10) : [], n = d.codes.length, u = d.unit;
+    var H = d.kind === 'area' ? 330 + n * 116 + 250 : d.kind === 'trend' ? 1080 + n * 62 + 190 : 330 + n * 96 + 210 + moves.length * 62 + 130;
+    c.width = W; c.height = H; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'middle';
+    var text = function (t, size, weight, x, yy, align, max, color) { g.textAlign = align || 'left'; g.fillStyle = color || ink; fit(String(t), size, weight, x, yy, max || W); };
+    var swatch = function (k, x, yy) { g.fillStyle = CLASSES[k][1]; g.fillRect(x, yy - 17, 34, 34); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 2; g.strokeRect(x, yy - 17, 34, 34); };
+    var rule = function (yy) { g.fillStyle = '#d9d8cd'; g.fillRect(M, yy, W - 2 * M, 2); };
+    text(d.title, 62, 700, W / 2, 100, 'center', W - 2 * M); text('Source: ' + SOURCE, 34, 400, W / 2, 172, 'center', W - 2 * M, soft);
+    if (d.kind === 'area') {
+      text(u.t, 34, 600, 1690, 260, 'right', 300, soft); text('Share', 34, 600, W - M, 260, 'right', 300, soft);
+      var top = d.vals[d.codes[0]], sh = shares(d.vals); y = 330;
+      d.codes.forEach(function (k) {
+        text(CLASSES[k][0], 40, 400, M, y, 'left', 400); g.fillStyle = '#f0efe8'; g.fillRect(560, y - 32, 860, 64);
+        g.fillStyle = CLASSES[k][1]; g.fillRect(560, y - 32, Math.max(3, 860 * d.vals[k] / top), 64);
+        text(num(d.vals[k], u), 40, 400, 1690, y, 'right', 260); text(sh[k], 40, 400, W - M, y, 'right', 200); y += 116;
+      });
+      rule(y - 50); text('Total', 40, 700, M, y, 'left'); text(num(d.sum, u), 40, 700, 1690, y, 'right', 260); text('100%', 40, 700, W - M, y, 'right', 200);
+    } else if (d.kind === 'trend') {
+      var vals = d.all.map(function (o) { return o[d.code] || 0; }), p = line(vals, W - 2 * M, 640, [90, 90, 90, 90]).map(function (q) { return [q[0] + M, q[1] + 260]; });
+      text(u.t, 34, 600, M, 260, 'left', 200, soft); rule(892);
+      g.beginPath(); p.forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); g.strokeStyle = CLASSES[d.code][1]; g.lineWidth = 9; g.lineJoin = 'round'; g.stroke();
+      p.forEach(function (q, i) {
+        g.beginPath(); g.arc(q[0], q[1], 14, 0, 7); g.fillStyle = CLASSES[d.code][1]; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke();
+        var low = i > 0 && i < p.length - 1 ? q[1] >= p[i - 1][1] && q[1] >= p[i + 1][1] : q[1] > p[i ? i - 1 : 1][1];
+        g.font = '600 34' + FONT; g.textAlign = 'center'; g.strokeStyle = '#fff'; g.lineWidth = 12; g.strokeText(num(vals[i], u), q[0], q[1] + (low ? 44 : -44));
+        text(num(vals[i], u), 34, 600, q[0], q[1] + (low ? 44 : -44), 'center', 210); text(meta.years[i], 34, 400, q[0], 930, 'center', 200, soft);
+      });
+      y = 1022; text('All classes, ' + u.t, 34, 700, M, y); var cw = 164, x0 = W - M - (vals.length - 1) * cw;
+      meta.years.forEach(function (v, i) { text(v, 30, 600, x0 + i * cw, y, 'right', cw - 10, soft); }); y += 62;
+      d.codes.forEach(function (k) {
+        rule(y - 31); swatch(k, M, y); text(CLASSES[k][0], 34, k === d.code ? 700 : 400, M + 52, y, 'left', 350);
+        d.all.forEach(function (o, i) { text(num(o[k] || 0, u), 32, k === d.code ? 700 : 400, x0 + i * cw, y, 'right', cw - 14); }); y += 62;
+      });
+    } else {
+      var big = Math.max.apply(null, d.net.map(Math.abs)) || 1, mid = 1080; y = 330; text('Net change, ' + u.t, 34, 700, M, 260);
+      d.codes.forEach(function (k, i) {
+        var v = d.net[i], bw = Math.max(3, 480 * Math.abs(v) / big); swatch(k, M, y); text(CLASSES[k][0], 38, 400, M + 52, y, 'left', 400);
+        g.fillStyle = v < 0 ? '#b4532a' : '#2f7a4f'; g.fillRect(v < 0 ? mid - bw : mid, y - 26, bw, 52); text(signed(v, u), 38, 400, W - M, y, 'right', 380); y += 96;
+      });
+      g.fillStyle = ink; g.fillRect(mid - 1, 285, 3, y - 330 + 0);
+      y += 40; text('Largest conversions', 34, 700, M, y); text(u.t, 34, 600, W - M, y, 'right', 200, soft); y += 62;
+      moves.forEach(function (m) {
+        rule(y - 31); swatch(m[0], M, y); text(CLASSES[m[0]][0], 34, 400, M + 52, y, 'left', 500); text('to', 34, 400, 720, y, 'left', 60, soft); swatch(m[1], 800, y); text(CLASSES[m[1]][0], 34, 400, 852, y, 'left', 500);
+        text(num(m[2], u), 34, 400, W - M, y, 'right', 300); y += 62;
+      });
+    }
+    text(countedAt(r) + ' Part of any yearly change can be mapping error.', 30, 400, W / 2, H - 122, 'center', W - 2 * M, soft);
+    text('Downloaded from ' + APP.name + ', available at ' + APP.url, 34, 700, W / 2, H - 66, 'center', W - 2 * M);
+    return { canvas: c, file: d.file };
+  });
+}
+function download(kind, what) {   // what: 'fig' for the chart and table, otherwise the map
+  var r = S.region, y = S.year, btns = document.querySelectorAll('.menu [role=menuitem]');
+  btns.forEach(function (b) { b.disabled = true; }); setDl('Preparing…', 'work');
+  return Promise.resolve(r.named).then(function () {
+    if (what === 'fig') return (kind === 'csv' ? makeCsv(r) : kind === 'xlsx' ? makeXlsx(r) : makeFigure(r).then(function (f) {
+      return exportCanvas(f.canvas, kind).then(function (b) { return { file: f.file, blob: b }; });
+    })).then(function (f) { save(f.blob, f.file + '.' + kind); return 'Saved ' + f.file + '.' + kind; });
+    var base = 'landcover_' + slug(r.name) + '_' + y;
+    if (kind !== 'tif') return makeMap(r, y).then(function (c) { return exportCanvas(c, kind); }).then(function (b) { save(b, base + '.' + kind); return 'Saved ' + base + '.' + kind; });
+    return makeTiff(r, y, base).then(function (t) {
       save(t.blob, t.name);
       return 'GeoTIFF saved for ' + y + ' at ' + t.res + ' m (' + (t.blob.size < 1e6 ? Math.ceil(t.blob.size / 1e3) + ' KB' : (t.blob.size / 1e6).toFixed(1) + ' MB') + ' ZIP). Unzip it first and keep its files together, so your GIS shows the class names.' + (t.res > 10 ? ' Choose a smaller region for 10 m.' : '');
-    }) : makeMap(r, y, kind).then(function (b) { save(b, base + '.' + kind); return kind.toUpperCase() + ' map saved for ' + y + '.'; });
-  });
-  return job.then(function (m) { setDl(m); }, function (e) { console.error(e); setDl('Download failed: ' + e.message + '. Please try again.', true); })
+    });
+  }).then(function (m) { setDl(m); }, function (e) { console.error(e); setDl('Download failed: ' + e.message + '. Please try again.', true); })
     .then(function () { btns.forEach(function (b) { b.disabled = false; }); });
 }
-document.querySelectorAll('[data-dl]').forEach(function (b) { b.onclick = function () { download(b.dataset.dl); }; });
+
+/* --------------------------- menus and full screen ----------------------- */
+function closeMenus(focus) {
+  document.querySelectorAll('.menu-btn[aria-expanded=true]').forEach(function (b) { b.setAttribute('aria-expanded', false); b.nextElementSibling.hidden = true; if (focus) b.focus(); });
+}
+document.querySelectorAll('.menu').forEach(function (m) {
+  var btn = m.querySelector('.menu-btn'), box = m.querySelector('[role=menu]'), items = Array.from(m.querySelectorAll('[role=menuitem]'));
+  btn.onclick = function () {
+    var open = box.hidden; closeMenus(); if (!open) return;
+    $('mapMenuNote').textContent = 'Downloads show ' + S.region.name + ', ' + S.year + '.';
+    box.hidden = false; btn.setAttribute('aria-expanded', true); items[0].focus({ preventScroll: true }); box.scrollIntoView({ block: 'nearest' });
+  };
+  m.addEventListener('keydown', function (e) {
+    var i = items.indexOf(document.activeElement), d = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (e.key === 'Escape' && !box.hidden) { e.stopPropagation(); closeMenus(true); }
+    if (d && !box.hidden) { e.preventDefault(); items[(i + d + items.length) % items.length].focus(); }
+  });
+  items.forEach(function (b) {
+    b.onclick = function () {
+      closeMenus(); var fig = b.dataset.fig, k = fig || b.dataset.map;
+      if (k === 'full') setFull(document.body.classList.contains('full') ? '' : fig ? 'full-fig' : 'full-map'); else download(k, fig ? 'fig' : 'map');
+    };
+  });
+});
+document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.menu')) closeMenus(); });
+// Fills the window, and the whole screen where the browser allows it.
+function setFull(mode) {
+  var b = document.body.classList, fig = b.contains('full-fig'); b.remove('full', 'full-fig', 'full-map'); if (mode) b.add('full', mode);
+  $('exitFull').hidden = !mode; document.querySelectorAll('[data-fig=full], [data-map=full]').forEach(function (x) { x.textContent = mode ? 'Exit full screen' : 'View in full screen'; });
+  if (mode && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+  if (!mode && document.fullscreenElement) document.exitFullscreen();
+  map.invalidateSize();
+  if (mode === 'full-fig') $('panel').scrollTop = 0; else if (!mode && fig) $('figure').scrollIntoView({ block: 'nearest' });
+}
+$('exitFull').onclick = function () { setFull(''); };
+document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && document.body.classList.contains('full')) setFull(''); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('full')) setFull(''); });
+new ResizeObserver(function () { map.invalidateSize(); }).observe($('map'));
 
 /* --------------------------------- start --------------------------------- */
 $('opacity').oninput = function () { S.opacity = +this.value; ['A', 'B'].forEach(function (k) { if (layers[k]) layers[k].setOpacity(S.opacity); }); };
@@ -951,9 +1240,9 @@ Promise.all([getJSON('data/meta.json'), getJSON('data/boundaries.json'), getJSON
     $('from').add(new Option(y, y)); $('to').add(new Option(y, y));
   });
   $('from').value = S.from; $('to').value = S.to;
-  var h = /^#(province|district|local)=([\w.]+)$/.exec(location.hash);
-  if (h && h[1] === 'local') choose('local', h[2], h[2].slice(0, 6)); else if (h) choose(h[1], h[2]); else choose('nepal');
+  var h = /^#(province|district|local|ward)=([\w.-]+)$/.exec(location.hash);
+  if (h && h[1] === 'ward') choose('ward', h[2], h[2].slice(0, 6), h[2].split('-')[0]); else if (h && h[1] === 'local') choose('local', h[2], h[2].slice(0, 6)); else if (h) choose(h[1], h[2]); else choose('nepal');
 }).catch(function (e) { console.error(e); $('results').innerHTML = '<p class="hint error">The map data could not be loaded. Refresh the page to try again.</p>'; });
 
-window.LCX = { S: S, map: map, choose: choose, makeMap: makeMap, makeTiff: makeTiff, areaOf: areaOf, setRegion: setRegion, download: download, sampleGrid: sampleGrid };
+window.LCX = { S: S, map: map, choose: choose, makeMap: makeMap, makeFigure: makeFigure, tabData: tabData, makeTiff: makeTiff, areaOf: areaOf, setRegion: setRegion, download: download, sampleGrid: sampleGrid };
 })();

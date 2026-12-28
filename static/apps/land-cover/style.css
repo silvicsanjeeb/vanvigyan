@@ -29,7 +29,38 @@ button { cursor: pointer; }
 .field.inline input { flex: 1; min-width: 0; accent-color: var(--green); }
 select { width: 100%; margin-top: 3px; padding: 8px 10px; font-size: 14px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; }
 .row { display: flex; gap: 8px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#place, #nameInput { width: 100%; margin-top: 3px; padding: 8px 10px; font-size: 14px; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
+#nameBox { width: min(380px, 92vw); padding: 20px; border: 0; border-radius: 12px; color: var(--ink); box-shadow: 0 12px 48px rgba(18, 55, 42, .35); }
+#nameBox::backdrop { background: rgba(18, 55, 42, .35); }
+#nameBox h2 { font: 700 17px/1.3 Manrope, var(--font); margin: 0; color: var(--deep); }
+#nameBox .hint { margin: 6px 0 10px; }
+#nameInput { font-size: 16px; margin-bottom: 14px; }
+.btn.main { background: var(--green); border-color: var(--green); color: #fff; }
+#regionNote { margin: 0 0 10px; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.menu { position: relative; flex: none; }
+.menu-btn { width: 32px; height: 32px; margin: -5px 0 4px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 16px; line-height: 1; }
+.menu-btn:hover, .menu-btn[aria-expanded=true] { border-color: var(--green); background: var(--green-soft); }
+.menu [role=menu] { position: absolute; z-index: 1200; right: 0; top: 34px; width: 216px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(18, 55, 42, .22); }
+.menu [role=menuitem] { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; text-align: left; font-size: 13px; }
+.menu [role=menuitem]:hover, .menu [role=menuitem]:focus-visible { background: var(--green-soft); }
+.menu [role=menuitem]:disabled { opacity: .5; cursor: wait; }
+.menu hr { margin: 5px 4px; border: 0; border-top: 1px solid var(--line); }
+.menu .hint { margin: 4px 10px 6px; }
+#mapMenu { position: absolute; z-index: 1100; top: 12px; right: 12px; }
+#mapMenu .menu-btn { width: 38px; height: 38px; margin: 0; border: 0; border-radius: 10px; box-shadow: 0 2px 10px rgba(18, 55, 42, .2); }
+#mapMenu [role=menu] { top: 44px; }
+#toast { position: fixed; z-index: 2000; left: 50%; bottom: 58px; transform: translateX(-50%); width: max-content; max-width: min(520px, 92vw); padding: 10px 16px; background: var(--deep); color: #fff; font-size: 13px; border-radius: 10px; box-shadow: 0 4px 18px rgba(0, 0, 0, .3); }
+#toast.error { background: #8f2118; }
+#exitFull { position: fixed; z-index: 1500; right: 16px; bottom: 46px; box-shadow: 0 2px 10px rgba(18, 55, 42, .3); }
+.full .top, .full-map #panel, .full-fig #mapWrap, .full-fig #panel section:not(#figure) { display: none; }
+.full-fig #panel { display: block; width: 100%; height: auto; border: 0; }
+.full-fig #figure { max-width: 780px; margin: 0 auto; padding: 24px 24px 110px; border: 0; }
+.full-fig #figure h2 { font-size: 24px; }
+.full-fig #figure table { font-size: 16px; }
+.full-fig #figure th, .full-fig #figure .hint, .full-fig #figure .sub { font-size: 14px; }
+.full-fig #trendChart text { font-size: 7px; }
+.full-fig #trendChart #trendTip { font-size: 8.5px; stroke-width: 2px; }
 .btn { flex: 1; padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-radius: 8px; font-weight: 600; font-size: 13px; }
 .btn:hover { border-color: var(--green); }
 .btn[aria-pressed=true] { background: var(--green); border-color: var(--green); color: #fff; }
