@@ -11,9 +11,9 @@ lede: An open platform on forests, science and the technologies shaping their fu
 - **[Articles](/articles/)** — short pieces, tutorials and stories on forest science and technology.
   Write to [articles@vanvigyan.com](mailto:articles@vanvigyan.com) to propose or discuss an article.
 - **[Resources](/resources/)** — study guides for forestry students and teachers, such as [Silvics](/resources/silvics/) for SFB 111, and dashboards of data collected by students and researchers, such as the [IoF-HC forest dashboard](/resources/iofhc-forest-dashboard/) and [Kankali forest change](/resources/kankali/).
-  Write to [resources@vanvigyan.com](mailto:resources@vanvigyan.com) about teaching material and data dashboards.
+  Write to [resources@vanvigyan.com](mailto:resources@vanvigyan.com) about publishing teaching materials and data set as an interactive online dashboard.
 - **[Apps](/apps/)** — interactive maps and tools built on publicly available data and tools, such as the [Nepal Land Cover Explorer Lite](/apps/nepal-land-cover-explorer-lite/), the Google Earth Engine-based [Nepal Land Cover Explorer](/apps/nepal-land-cover-explorer/) and the [IOF Hetauda campus map](/apps/iofhc-map/).
-  Write to [apps@vanvigyan.com](mailto:apps@vanvigyan.com) about the apps or to suggest a new one.
+  Write to [apps@vanvigyan.com](mailto:apps@vanvigyan.com) about suggesting or publishing a new App.
 - **[Authors](/authors/)** — the people behind each article, resource and app.
 
 Every article, resource and app lists its authors and three keywords, so you can find related work and the people behind it.
