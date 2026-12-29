@@ -2,16 +2,17 @@
 title: Welcome to VanVigyan
 date: 2026-12-20
 summary: My websites are now one — VanVigyan brings together articles, teaching resources and interactive forestry apps, in English and Nepali, and is open to other authors too.
-draft: false
 authors:
   - sanjeeb-bhattarai
 keywords:
   - VanVigyan
   - Forest Science Outreach
   - Announcements
+draft: false
 ---
 
-**VanVigyan** (वन विज्ञान — "forest science") is the new home for everything I share online.
+**VanVigyan** (वन विज्ञान — "Forest Science & Technology") is the new home for everything I share online.
+
 ## What you will find here
 
 - **Articles** — short pieces on how emerging tools such as remote sensing, GIS, data science and AI are changing the way we study and manage forests.
