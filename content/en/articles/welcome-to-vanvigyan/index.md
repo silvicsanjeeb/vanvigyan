@@ -11,13 +11,13 @@ keywords:
 draft: false
 ---
 
-**VanVigyan** (वन विज्ञान — "Forest Science & Technology") is the new home for everything I share online.
+**VanVigyan** (वन विज्ञान — "Forest Science & Technology") is the home for everything we share online as a community.
 
 ## What you will find here
 
 - **Articles** — short pieces on how emerging tools such as remote sensing, GIS, data science and AI are changing the way we study and manage forests.
-- **Resources** — study guides for forestry students, starting with [Silvics](/resources/silvics/) for SFB 111.
-- **Apps** — interactive monitoring tools and maps you can use in the browser: the [IoF-HC forest dashboard](/apps/iofhc-forest-dashboard/), [Kankali forest change](/apps/kankali/) and the [IOF Hetauda campus map](/apps/iofhc-map/).
+- **Resources** — study guides for forestry students, starting with [Silvics](/resources/silvics/) for SFB 111 & student/researcher collected data driven dashboards such as the [IoF-HC forest dashboard](/apps/iofhc-forest-dashboard/) and the [Kankali forest change](/apps/kankali/).
+- **Apps** — interactive monitoring tools and maps created by using publicly available data and tools that you can use in the browser: the [Nepal Land Cover Explorer Lite](https://vanvigyan.com/apps/nepal-land-cover-explorer-lite/), the Google Earth Engine-based [Nepal Land Cover Explorer](https://vanvigyan.com/apps/nepal-land-cover-explorer/) and the [IOF Hetauda campus map](/apps/iofhc-map/).
 - **Authors** — the people behind each article, resource and app, starting with [my profile](/authors/sanjeeb-bhattarai/), teaching, research projects, talks and publications.
 
 {{< callout type="tip" title="Nepali edition" >}}
