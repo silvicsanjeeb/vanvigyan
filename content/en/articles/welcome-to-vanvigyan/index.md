@@ -11,8 +11,7 @@ keywords:
   - Announcements
 ---
 
-**VanVigyan** (वन विज्ञान — "forest science") is the new home for everything I share online. It replaces *sbhattarai.com.np* and *sanjeeb.name.np*; old links forward here automatically.
-
+**VanVigyan** (वन विज्ञान — "forest science") is the new home for everything I share online.
 ## What you will find here
 
 - **Articles** — short pieces on how emerging tools such as remote sensing, GIS, data science and AI are changing the way we study and manage forests.
