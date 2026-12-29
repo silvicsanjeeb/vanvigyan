@@ -123,3 +123,20 @@ path.leaflet-interactive:focus { outline: none; }
   .body { flex-direction: column-reverse; }
   #panel { width: auto; height: 52%; border: 0; border-top: 1px solid var(--line); }
 }
+
+.only-full, .full-fig .only-panel { display: none; }
+.full-fig .only-full { display: block; }
+.full-fig #figure:has(.matrix) { max-width: 1120px; }
+.matrix { overflow-x: auto; margin-top: 6px; }
+.full-fig #figure .matrix table { font-size: 14px; }
+.matrix th, .matrix td { padding: 6px 8px; border: 1px solid #cfd0c8; text-align: right; white-space: nowrap; }
+.full-fig #figure .matrix th { color: var(--ink, #16211b); font-size: 13px; text-align: center; }
+.full-fig #figure .matrix .lab { text-align: left; }
+.matrix thead tr + tr th { vertical-align: bottom; }
+.matrix th span { writing-mode: vertical-rl; transform: rotate(180deg); }
+.matrix .same { background: #d9dad6; }
+.matrix .sum td { font-weight: 700; }
+.full-fig #figure .areas thead tr:first-child > *, .areas tbody tr:nth-child(odd):not(:last-child) > * { background: #ecebe6; }
+.areas tr:last-child > td { font-weight: 700; }
+.full-fig #figure .areas tr:last-child > .lab { text-align: right; }
+.full-fig #figure .areas tr:not(:last-child) > .lab { font-weight: 400; }

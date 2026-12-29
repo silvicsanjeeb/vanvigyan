@@ -637,19 +637,30 @@ function areaOf(r, y) {
     ORDER.forEach(function (c) { o[c] = n[c] * k; }); return o;
   });
 }
-// [[from, to, km2], ...] largest first
-function changeOf(r, a, b) {
-  var sort = function (l) { return l.sort(function (p, q) { return q[2] - p[2]; }); };
-  if (r.stats) {
-    var v = r.stats.change[Math.min(a, b) + '-' + Math.max(a, b)] || [], out = [];
-    for (var i = 0; i < v.length; i += 3) out.push(a < b ? [v[i], v[i + 1], v[i + 2] / 100] : [v[i + 1], v[i], v[i + 2] / 100]);
-    return Promise.resolve(sort(out));
-  }
-  return Promise.all([sampledYear(r, a), sampledYear(r, b)]).then(function (g) {
-    var n = new Float64Array(256), k = r.grid.res * r.grid.res / 1e6, out = [];
-    for (var i = 0; i < g[0].length; i++) if (g[0][i] !== g[1][i] && g[0][i] && g[1][i]) n[g[0][i] * 16 + g[1][i]]++;
-    for (var c = 0; c < 256; c++) if (n[c]) out.push([c >> 4, c & 15, n[c] * k]);
-    return sort(out);
+/* Transition matrix between two years, in km2:
+   { codes, cell[from][to], from: { class: total }, to: { class: total }, sum, moved, moves: [[from, to, km2], ...] largest first }
+   Totals are summed from the cells, so the table always adds up. */
+function matrixOf(r, a, b) {
+  var cell = {}, add = function (f, t, v) { if (a > b) { var k = f; f = t; t = k; } (cell[f] = cell[f] || {})[t] = v; }, lo = Math.min(a, b), hi = Math.max(a, b), ready;
+  if (r.stats) {   // ready-made figures: whole hectares, changes only, so unchanged = area of the earlier year - what left the class
+    var v = r.stats.change[lo + '-' + hi] || [], out = {};
+    for (var i = 0; i < v.length; i += 3) { add(v[i], v[i + 1], v[i + 2] / 100); out[v[i]] = (out[v[i]] || 0) + v[i + 2]; }
+    r.stats.area[meta.years.indexOf(lo)].forEach(function (h, i) { var c = meta.codes[i]; add(c, c, Math.max(0, Math.round(h - (out[c] || 0))) / 100); });
+    ready = Promise.resolve();
+  } else ready = Promise.all([sampledYear(r, lo), sampledYear(r, hi)]).then(function (g) {
+    var n = new Float64Array(256), k = r.grid.res * r.grid.res / 1e6;
+    for (var i = 0; i < g[0].length; i++) if (g[0][i] && g[1][i]) n[g[0][i] * 16 + g[1][i]]++;
+    for (var c = 0; c < 256; c++) if (n[c]) add(c >> 4, c & 15, n[c] * k);
+  });
+  return ready.then(function () {
+    var m = { cell: {}, from: {}, to: {}, sum: 0, moved: 0, moves: [] };
+    ORDER.forEach(function (f) { m.cell[f] = {}; m.from[f] = m.from[f] || 0; ORDER.forEach(function (t) {
+      var v = cell[f] && cell[f][t] || 0; m.cell[f][t] = v; m.from[f] += v; m.to[t] = (m.to[t] || 0) + v; m.sum += v;
+      if (f !== t && v) { m.moved += v; m.moves.push([f, t, v]); }
+    }); });
+    m.moves.sort(function (p, q) { return q[2] - p[2]; });
+    m.codes = ORDER.filter(function (c) { return m.from[c] || m.to[c]; });
+    return m;
   });
 }
 function total(o) { return Object.keys(o).reduce(function (s, k) { return s + o[k]; }, 0); }
@@ -663,12 +674,24 @@ function num(v, u) {
   if (!a) return '0';
   return a < least / 2 ? '<' + least : a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
+// Same decimals in a whole table, at most 2
+function fixed(v, u) {
+  var d = Math.min(u.d, 2), least = Math.pow(10, -d), a = v * u.k;
+  return a > 0 && a < least / 2 ? '<' + least : a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
 function signed(v, u) { return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + num(v, u); }
 // { class code: '30.1%' }, rounded so that the printed shares add up to exactly 100%
 function shares(o) {
   var sum = total(o), out = {}, left = 1000;
   var l = ORDER.filter(function (c) { return o[c] > 0; }).map(function (c) { var t = 1000 * o[c] / sum, n = Math.floor(t); left -= n; return { c: c, n: n, rest: t - n }; });
   l.sort(function (a, b) { return b.rest - a.rest; }).forEach(function (e, i) { var n = e.n + (i < left ? 1 : 0); out[e.c] = n ? (n / 10).toFixed(1) + '%' : '<0.1%'; });
+  return out;
+}
+// { class code: 43.52 }, percent with two decimals that add up to exactly 100
+function shares2(o) {
+  var sum = total(o), out = {}, left = 10000;
+  var l = Object.keys(o).map(function (c) { var t = 10000 * o[c] / sum, n = Math.floor(t); left -= n; return { c: c, n: n, rest: t - n }; });
+  l.sort(function (a, b) { return b.rest - a.rest; }).forEach(function (e, i) { out[e.c] = (e.n + (i < left ? 1 : 0)) / 100; });
   return out;
 }
 function pct(v) { return v >= 9.95 ? v.toFixed(0) + '%' : v >= .05 ? v.toFixed(1) + '%' : v > 0 ? '<0.1%' : '0%'; }
@@ -752,21 +775,43 @@ function trendTab(r) {
       }).join('') + '</tbody></table><p class="hint">Each line uses its own scale, which does not start at zero. Small yearly changes can be mapping error.</p>';
   });
 }
-function changeUnit(r, moves) { return unitFor(r, moves.reduce(function (s, m) { return s + m[2]; }, 0)); }
+// One unit for the net change, area and matrix tables, from the size of the region. Ready-made km2 are exact to 0.01 (1 ha).
+function changeUnit(r, m) { var u = unitFor(r, m.sum); return u === UNITS.km2 && r.stats ? { t: u.t, h: u.h, k: 1, d: 2 } : u; }
+// Area and share in both years, and net change, as text: [name, area, %, area, %, net]
+function areaRows(m, u) {
+  var a = shares2(m.from), b = shares2(m.to), net = function (v) { return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + fixed(Math.abs(v), u); };
+  return m.codes.map(function (c) { return [CLASSES[c][0], fixed(m.from[c], u), a[c].toFixed(2), fixed(m.to[c], u), b[c].toFixed(2), net(+(m.to[c] - m.from[c]).toFixed(9))]; })
+    .concat([['Total', fixed(m.sum, u), '100', fixed(m.sum, u), '100', '']]);
+}
+function areaHtml(m, u) {
+  return '<div class="matrix areas"><table><thead><tr><td></td><th colspan="2">Area (' + S.from + ')</th><th colspan="2">Area (' + S.to + ')</th><th>Net change</th></tr><tr><th>Land cover</th><th>' + u.t + '</th><th>%</th><th>' + u.t + '</th><th>%</th><th>' + u.t + '</th></tr></thead><tbody>' +
+    areaRows(m, u).map(function (q) { return '<tr><th scope="row" class="lab">' + q[0] + '</th>' + q.slice(1).map(function (v) { return '<td>' + v + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+}
+function matrixHtml(m, u) {
+  var n = m.codes.length, name = function (c) { return CLASSES[c][0]; };
+  return '<div class="matrix"><table><thead><tr><td colspan="2"></td><th scope="colgroup" colspan="' + n + '">' + S.to + ' (' + u.t + ')</th><td></td></tr><tr><td></td><th class="lab">Land cover</th>' +
+    m.codes.map(function (c) { return '<th scope="col"><span>' + name(c) + '</span></th>'; }).join('') + '<th scope="col"><span>Total</span></th></tr></thead><tbody>' +
+    m.codes.map(function (f, i) {
+      return '<tr>' + (i ? '' : '<th scope="rowgroup" rowspan="' + (n + 1) + '"><span>' + S.from + ' (' + u.t + ')</span></th>') + '<th scope="row" class="lab">' + name(f) + '</th>' +
+        m.codes.map(function (t) { return '<td' + (f === t ? ' class="same"' : '') + '>' + fixed(m.cell[f][t], u) + '</td>'; }).join('') + '<td>' + fixed(m.from[f], u) + '</td></tr>';
+    }).join('') + '<tr class="sum"><th scope="row" class="lab">Total</th>' + m.codes.map(function (t) { return '<td>' + fixed(m.to[t], u) + '</td>'; }).join('') + '<td class="same">' + fixed(m.sum, u) + '</td></tr></tbody></table></div>';
+}
 function changeTab(r) {
   if (S.from === S.to) return areaOf(r, S.to).then(function () { return '<p class="hint">Choose two different years.</p>'; });
-  return Promise.all([areaOf(r, S.from), areaOf(r, S.to), changeOf(r, S.from, S.to)]).then(function (x) {
-    var moved = x[2].reduce(function (s, m) { return s + m[2]; }, 0);
-    var net = ORDER.map(function (c) { return [c, (x[1][c] || 0) - (x[0][c] || 0)]; }).filter(function (n) { return x[0][n[0]] || x[1][n[0]]; });
-    var big = Math.max.apply(null, net.map(function (n) { return Math.abs(n[1]); })) || 1, u = changeUnit(r, x[2]);
-    return '<p class="sub">Net change, ' + S.from + ' to ' + S.to + '</p><table><tbody>' + net.map(function (n) {
+  return matrixOf(r, S.from, S.to).then(function (m) {
+    var net = m.codes.map(function (c) { return [c, m.to[c] - m.from[c]]; });
+    var big = Math.max.apply(null, net.map(function (n) { return Math.abs(n[1]); })) || 1, u = changeUnit(r, m);
+    return '<div class="only-panel"><p class="sub">Net change, ' + S.from + ' to ' + S.to + '</p><table><tbody>' + net.map(function (n) {
       return '<tr><td>' + chip(n[0]) + '<div class="bar"><i style="width:' + 100 * Math.abs(n[1]) / big + '%;background:' + (n[1] < 0 ? '#b4532a' : '#2f7a4f') +
         '"></i></div></td><td class="num">' + signed(n[1], u) + ' ' + u.t + '</td></tr>';
     }).join('') + '</tbody></table><p class="sub">Largest conversions</p><table><thead><tr><th>From</th><th>To</th><th class="num">' + u.t + '</th></tr></thead><tbody>' +
-      x[2].slice(0, 10).map(function (m) { return '<tr><td>' + chip(m[0]) + '</td><td>' + chip(m[1]) + '</td><td class="num">' + num(m[2], u) + '</td></tr>'; }).join('') +
-      '</tbody></table><p class="hint">' + num(moved, u) + ' ' + u.t + ' (' + pct(100 * moved / total(x[0])) + ') changed class. Part of this is mapping error, not real change on the ground.</p>';
+      m.moves.slice(0, 10).map(function (q) { return '<tr><td>' + chip(q[0]) + '</td><td>' + chip(q[1]) + '</td><td class="num">' + num(q[2], u) + '</td></tr>'; }).join('') +
+      '</tbody></table><p class="hint">For every conversion, open or download the transition matrix from the \u2630 menu above.</p></div>' +
+      '<div class="only-full"><p class="sub">Area and net change, ' + S.from + ' to ' + S.to + '</p>' + areaHtml(m, u) + '<p class="sub">Transition matrix</p>' + matrixHtml(m, u) + '<p class="hint">' + matrixNote() + '</p></div>' +
+      '<p class="hint">' + num(m.moved, u) + ' ' + u.t + ' (' + pct(100 * m.moved / m.sum) + ') changed class. Part of this is mapping error, not real change on the ground.</p>';
   });
 }
+function matrixNote() { return 'Read across a row to see what each ' + S.from + ' class had become by ' + S.to + '. Shaded cells did not change.'; }
 $('results').addEventListener('pointermove', trendMove);
 $('results').addEventListener('pointerdown', trendMove);
 $('results').addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') trendAt(-1); });
@@ -1070,13 +1115,37 @@ function tabData(r) {
       tables: [{ name: 'Area by year (' + u.h + ')', head: ['Class, ' + u.h].concat(Y), rows: cs.map(function (k) { return [label(k)].concat(all.map(function (o) { return n(o[k], u); })); }) }] };
   });
   if (S.from === S.to) return Promise.reject(new Error('choose two different years'));
-  return Promise.all([areaOf(r, S.from), areaOf(r, S.to), changeOf(r, S.from, S.to)]).then(function (x) {
-    var cs = ORDER.filter(function (c) { return x[0][c] || x[1][c]; }), net = cs.map(function (c) { return (x[1][c] || 0) - (x[0][c] || 0); });
-    var u = changeUnit(r, x[2]), t = ' (' + u.h + ')';
-    return { kind: 'change', unit: u, title: 'Land cover change in ' + inTitle(r) + ', ' + S.from + ' to ' + S.to, file: 'change_' + slug(r.name) + '_' + S.from + '-' + S.to, codes: cs, net: net, moves: x[2],
-      tables: [{ name: 'Net change', head: ['Class', S.from + t, S.to + t, 'Net change' + t], rows: cs.map(function (c, i) { return [label(c), n(x[0][c], u), n(x[1][c], u), n(net[i], u)]; }) },
-        { name: 'Conversions', head: ['From (' + S.from + ')', 'To (' + S.to + ')', 'Area' + t], rows: x[2].map(function (m) { return [label(m[0]), label(m[1]), n(m[2], u)]; }) }] };
+  return matrixOf(r, S.from, S.to).then(function (m) {
+    var cs = m.codes, net = cs.map(function (c) { return m.to[c] - m.from[c]; }), u = changeUnit(r, m), t = ' (' + u.h + ')';
+    var head = [S.from + ' (rows) to ' + S.to + ' (columns), ' + u.h].concat(cs.map(label), 'Total');
+    var rows = cs.map(function (f) { return [label(f)].concat(cs.map(function (k) { return n(m.cell[f][k], u); }), n(m.from[f], u)); }).concat([['Total'].concat(cs.map(function (k) { return n(m.to[k], u); }), n(m.sum, u))]);
+    var a = shares2(m.from), b = shares2(m.to), area = cs.map(function (c, i) { return [label(c), n(m.from[c], u), a[c], n(m.to[c], u), b[c], n(net[i], u)]; }).concat([['Total', n(m.sum, u), 100, n(m.sum, u), 100, 0]]);
+    return { kind: 'change', unit: u, title: 'Land cover change in ' + inTitle(r) + ', ' + S.from + ' to ' + S.to, file: 'change_' + slug(r.name) + '_' + S.from + '-' + S.to, codes: cs, matrix: m,
+      tables: [{ name: 'Area and net change', head: ['Class', S.from + t, S.from + ' (%)', S.to + t, S.to + ' (%)', 'Net change' + t], rows: area, sheet: areaSheet(area, u) },
+        { name: 'Transition matrix', head: head, rows: rows, sheet: matrixSheet(rows, cs.map(label), S.from + t, S.to + t) }] };
   });
+}
+// Excel layout of the area table: shaded every other row, like a report
+function areaSheet(rows, u) {
+  var last = rows.length - 1;
+  return {
+    rows: [[['', 18], ['Area (' + S.from + ')', 18], ['', 18], ['Area (' + S.to + ')', 18], ['', 18], ['Net change', 18]], ['Land cover', u.h, '%', u.h, '%', u.h].map(function (v) { return [v, 2]; })]
+      .concat(rows.map(function (q, i) { var st = i === last ? [19, 7, 14, 7, 14, 17] : i % 2 ? [9, 5, 12, 5, 12, 15] : [10, 11, 13, 11, 13, 16]; return q.map(function (v, k) { return [i === last && k === 5 ? '' : v, st[k]]; }); })),
+    merges: ['B1:C1', 'D1:E1'], cols: '<col min="1" max="1" width="22" customWidth="1"/><col min="2" max="6" width="14" customWidth="1"/>'
+  };
+}
+// The matrix as laid out in Excel: rows of [value, style] (styles are listed in makeXlsx), merged cells and column widths
+function matrixSheet(rows, names, from, to) {
+  var n = names.length, end = String.fromCharCode(66 + n);
+  return {
+    rows: [[['', 2], ['', 2]].concat(names.map(function (x, i) { return [i ? '' : to, 2]; }), [['', 2]]),
+      [['', 2], ['Land cover', 4]].concat(names.map(function (x) { return [x, 3]; }), [['Total', 3]])]
+      .concat(rows.map(function (q, i) {
+        return [[i ? '' : from, 3]].concat(q.map(function (v, k) { return [v, !k ? 4 : i === n ? (k > n ? 8 : 7) : k === i + 1 ? 6 : 5]; }));
+      })),
+    merges: ['A1:B1', 'C1:' + end + '1', 'A3:A' + (n + 3)], tall: 2,
+    cols: '<col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="20" customWidth="1"/><col min="3" max="' + (n + 3) + '" width="12" customWidth="1"/>'
+  };
 }
 function countedAt(r) { return 'Areas counted at ' + (r.stats ? 40 : r.grid.res) + ' m. Rangeland includes grass and shrub.'; }
 function makeCsv(r) {
@@ -1097,13 +1166,27 @@ function makeXlsx(r) {
         return typeof v === 'number' ? '<c' + at + '><v>' + v + '</v></c>' : '<c' + at + ' t="inlineStr"><is><t xml:space="preserve">' + esc(v) + '</t></is></c>';
       }).join('') + '</row>';
     };
+    var laid = function (q, i, tall) {
+      return '<row r="' + (i + 1) + '"' + (i + 1 === tall ? ' ht="105" customHeight="1"' : '') + '>' + q.map(function (e, k) {
+        var at = ' r="' + String.fromCharCode(65 + k) + (i + 1) + '" s="' + e[1] + '"';
+        return e[0] === '' ? '<c' + at + '/>' : typeof e[0] === 'number' ? '<c' + at + '><v>' + e[0] + '</v></c>' : '<c' + at + ' t="inlineStr"><is><t>' + esc(e[0]) + '</t></is></c>';
+      }).join('') + '</row>';
+    };
+    // styles: 0 plain, 1 bold; for the matrix, all with borders: 2 centred, 3 turned, 4 row name, 5 number, 6 unchanged, 7 total, 8 grand total;
+    // for the area table: 9 and 10 name (plain, shaded), 11 number shaded, 12 to 14 percent (plain, shaded, total), 15 to 17 net change (same), 18 shaded heading, 19 'Total'
+    var box = function (font, fill, num, align) { return '<xf numFmtId="' + num + '" fontId="' + font + '" fillId="' + fill + '" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"' + (align ? ' applyAlignment="1"><alignment ' + align + '/></xf>' : '/>'); }, nf = d.unit.d ? 4 : 3;
+    var side = ['left', 'right', 'top', 'bottom'].map(function (e) { return '<' + e + ' style="thin"><color rgb="FFBFBFBF"/></' + e + '>'; }).join('');
     var f = [['[Content_Types].xml', '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
         sheets.map(function (t, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '</Types>'],
       ['_rels/.rels', '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + NS + 'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
       ['xl/workbook.xml', '<workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + NS + 'officeDocument/2006/relationships"><sheets>' + sheets.map(function (t, i) { return '<sheet name="' + esc(t.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets></workbook>'],
       ['xl/_rels/workbook.xml.rels', '<Relationships xmlns="' + NS + 'package/2006/relationships">' + sheets.map(function (t, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + NS + 'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') + '<Relationship Id="rId99" Type="' + NS + 'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
-      ['xl/styles.xml', '<styleSheet xmlns="' + NS + 'spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf fontId="0" xfId="0"/><xf fontId="1" xfId="0" applyFont="1"/></cellXfs></styleSheet>']]
+      ['xl/styles.xml', '<styleSheet xmlns="' + NS + 'spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="' + (d.unit.d ? '+#,##0.00;-#,##0.00;0.00' : '+#,##0;-#,##0;0') + '"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD0D0D0"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE7E7E8"/></patternFill></fill></fills><borders count="2"><border/><border>' + side + '</border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="20"><xf fontId="0" xfId="0"/><xf fontId="1" xfId="0" applyFont="1"/>' +
+        box(1, 0, 0, 'horizontal="center" vertical="center"') + box(1, 0, 0, 'horizontal="center" vertical="center" textRotation="90" wrapText="1"') + box(1, 0, 0, 'vertical="center"') + box(0, 0, nf) + box(0, 2, nf) + box(1, 0, nf) + box(1, 2, nf) +
+        box(0, 0, 0) + box(0, 3, 0) + box(0, 3, nf) + box(0, 0, 2) + box(0, 3, 2) + box(1, 0, 1) + box(0, 0, 164) + box(0, 3, 164) + box(1, 0, 164) + box(1, 3, 0, 'horizontal="center" vertical="center"') + box(1, 0, 0, 'horizontal="right"') + '</cellXfs></styleSheet>']]
       .concat(sheets.map(function (t, i) {
+        if (t.sheet) return ['xl/worksheets/sheet' + (i + 1) + '.xml', '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>' + t.sheet.cols + '</cols><sheetData>' + t.sheet.rows.map(function (q, k) { return laid(q, k, t.sheet.tall); }).join('') + '</sheetData><mergeCells count="' + t.sheet.merges.length + '">' +
+          t.sheet.merges.map(function (e) { return '<mergeCell ref="' + e + '"/>'; }).join('') + '</mergeCells><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>'];
         return ['xl/worksheets/sheet' + (i + 1) + '.xml', '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><cols><col min="1" max="1" width="24" customWidth="1"/><col min="2" max="12" width="' + (t.name === 'About' ? 90 : 17) + '" customWidth="1"/></cols><sheetData>' + [t.head].concat(t.rows).map(row).join('') + '</sheetData></worksheet>'];
       }));
     return zip(f.map(function (e) { return [e[0], enc.encode(x + e[1])]; })).arrayBuffer().then(function (b) {
@@ -1111,12 +1194,47 @@ function makeXlsx(r) {
     });
   });
 }
+// Draws the area table: two heading rows, one row per class and a total, 64 px each
+function areaFigure(g, text, d, x, y, w) {
+  var u = d.unit, rows = areaRows(d.matrix, u), RH = 64, at = [0, 500, 830, 1050, 1380, 1600, w], h = (rows.length + 2) * RH;
+  g.fillStyle = '#e7e7e8'; g.fillRect(x, y, w, RH); rows.forEach(function (q, i) { if (i % 2 === 0 && i < rows.length - 1) g.fillRect(x, y + (i + 2) * RH, w, RH); });
+  g.strokeStyle = '#a9aea9'; g.lineWidth = 2; g.strokeRect(x, y, w, h); g.fillStyle = '#c4c8c4';
+  [1, 3, 5].forEach(function (k) { g.fillRect(x + at[k], y, 2, h); }); [2, 4].forEach(function (k) { g.fillRect(x + at[k], y + RH, 2, h - RH); }); g.fillRect(x, y + h - RH, w, 2);
+  [['Area (' + S.from + ')', 1, 3], ['Area (' + S.to + ')', 3, 5], ['Net change', 5, 6]].forEach(function (e) { text(e[0], 34, 700, x + (at[e[1]] + at[e[2]]) / 2, y + RH / 2, 'center', 320); });
+  ['Land cover', u.t, '%', u.t, '%', u.t].forEach(function (t, k) { text(t, 34, 700, x + (at[k] + at[k + 1]) / 2, y + RH * 1.5, 'center'); });
+  rows.forEach(function (q, i) {
+    var yy = y + (i + 2.5) * RH, end = i === rows.length - 1;
+    q.forEach(function (v, k) { text(v, 34, end ? 700 : 400, k || end ? x + at[k + 1] - 24 : x + 14, yy, k || end ? 'right' : 'left', at[k + 1] - at[k] - 34); });
+  });
+}
+// Draws the transition matrix: a 60 px heading, 230 px of turned class names, then rows of 70 px
+function matrixFigure(g, text, d, x, y, w) {
+  var m = d.matrix, u = d.unit, cs = d.codes, n = cs.length, RH = 70, x0 = x + 70, x1 = x0 + 330, last = 210, cw = (x + w - last - x1) / n, y0 = y + 290, bottom = y0 + (n + 1) * RH;
+  var left = function (k) { return x1 + k * cw; }, wide = function (k) { return k < n ? cw : last; }, size = 32, box = function (a, b, p, q) { g.strokeRect(a, b, p, q); };
+  var all = cs.map(function (f) { return cs.map(function (t) { return fixed(m.cell[f][t], u); }).concat(fixed(m.from[f], u)); }).concat([cs.map(function (t) { return fixed(m.to[t], u); }).concat(fixed(m.sum, u))]);
+  // one text size for the whole table: the largest that fits every cell
+  var fits = function () { return all.every(function (q, i) { return q.every(function (v, k) { g.font = (i === n ? '700 ' : '400 ') + size + FONT; return g.measureText(v).width <= wide(k) - 20; }); }); };
+  while (size > 14 && !fits()) size--;
+  var turned = function (t, cx, cy, max) { g.save(); g.translate(cx, cy); g.rotate(-Math.PI / 2); text(t, 30, 700, 0, 0, 'center', max); g.restore(); };
+  g.fillStyle = '#d0d0d0'; cs.forEach(function (c, i) { g.fillRect(left(i), y0 + i * RH, cw, RH); }); g.fillRect(left(n), y0 + n * RH, last, RH);
+  g.strokeStyle = '#a9aea9'; g.lineWidth = 2; box(x, y, w, bottom - y); box(x1, y, n * cw, 60); box(x, y0, 70, bottom - y0);
+  for (var i = 0; i <= n; i++) {
+    box(left(i), y + 60, wide(i), 230); box(x0, y0 + i * RH, 330, RH);
+    for (var k = 0; k <= n; k++) box(left(k), y0 + i * RH, wide(k), RH);
+  }
+  text(S.to + ' (' + u.t + ')', 32, 700, x1 + n * cw / 2, y + 31, 'center'); text('Land cover', 30, 700, x0 + 14, y0 - 34, 'left', 300); turned(S.from + ' (' + u.t + ')', x + 35, (y0 + bottom) / 2, 400);
+  cs.map(function (c) { return CLASSES[c][0]; }).concat('Total').forEach(function (t, i) {
+    var cx = left(i) + wide(i) / 2, two = t.length > 13 && t.indexOf(' ') > 0 ? [t.slice(0, t.indexOf(' ')), t.slice(t.indexOf(' ') + 1)] : [t];
+    two.forEach(function (e, k) { turned(e, cx + (two.length > 1 ? (k ? 18 : -18) : 0), y + 175, 210); }); text(t, 30, 700, x0 + 14, y0 + (i + .5) * RH, 'left', 305);
+  });
+  all.forEach(function (q, i) { q.forEach(function (v, k) { text(v, size, i === n ? 700 : 400, left(k) + wide(k) - 10, y0 + (i + .5) * RH, 'right'); }); });
+}
 /* The open tab as a picture: chart, table and source. */
 function makeFigure(r) {
   return tabData(r).then(function (d) {
     var W = 2100, M = 110, c = document.createElement('canvas'), g = c.getContext('2d'), fit = writer(g), ink = '#16211b', soft = '#4f5b53', y = 0;
-    var moves = d.kind === 'change' ? d.moves.slice(0, 10) : [], n = d.codes.length, u = d.unit;
-    var H = d.kind === 'area' ? 330 + n * 116 + 250 : d.kind === 'trend' ? 1080 + n * 62 + 190 : 330 + n * 96 + 210 + moves.length * 62 + 130;
+    var n = d.codes.length, u = d.unit;
+    var H = d.kind === 'area' ? 330 + n * 116 + 250 : d.kind === 'trend' ? 1080 + n * 62 + 190 : 280 + (n + 3) * 64 + 460 + (n + 1) * 70 + 210;
     c.width = W; c.height = H; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.textBaseline = 'middle';
     var text = function (t, size, weight, x, yy, align, max, color) { g.textAlign = align || 'left'; g.fillStyle = color || ink; fit(String(t), size, weight, x, yy, max || W); };
     var swatch = function (k, x, yy) { g.fillStyle = CLASSES[k][1]; g.fillRect(x, yy - 17, 34, 34); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 2; g.strokeRect(x, yy - 17, 34, 34); };
@@ -1148,17 +1266,9 @@ function makeFigure(r) {
         d.all.forEach(function (o, i) { text(num(o[k] || 0, u), 32, k === d.code ? 700 : 400, x0 + i * cw, y, 'right', cw - 14); }); y += 62;
       });
     } else {
-      var big = Math.max.apply(null, d.net.map(Math.abs)) || 1, mid = 1080; y = 330; text('Net change, ' + u.t, 34, 700, M, 260);
-      d.codes.forEach(function (k, i) {
-        var v = d.net[i], bw = Math.max(3, 480 * Math.abs(v) / big); swatch(k, M, y); text(CLASSES[k][0], 38, 400, M + 52, y, 'left', 400);
-        g.fillStyle = v < 0 ? '#b4532a' : '#2f7a4f'; g.fillRect(v < 0 ? mid - bw : mid, y - 26, bw, 52); text(signed(v, u), 38, 400, W - M, y, 'right', 380); y += 96;
-      });
-      g.fillStyle = ink; g.fillRect(mid - 1, 285, 3, y - 330 + 0);
-      y += 40; text('Largest conversions', 34, 700, M, y); text(u.t, 34, 600, W - M, y, 'right', 200, soft); y += 62;
-      moves.forEach(function (m) {
-        rule(y - 31); swatch(m[0], M, y); text(CLASSES[m[0]][0], 34, 400, M + 52, y, 'left', 500); text('to', 34, 400, 720, y, 'left', 60, soft); swatch(m[1], 800, y); text(CLASSES[m[1]][0], 34, 400, 852, y, 'left', 500);
-        text(num(m[2], u), 34, 400, W - M, y, 'right', 300); y += 62;
-      });
+      text('Area and net change', 34, 700, M, 245); y = 280; areaFigure(g, text, d, M, y, W - 2 * M); y += (n + 3) * 64 + 70;
+      text('Transition matrix', 34, 700, M, y); y += 40; matrixFigure(g, text, d, M, y, W - 2 * M);
+      text(matrixNote(), 30, 400, W / 2, y + 340 + (n + 1) * 70, 'center', W - 2 * M, soft);
     }
     text(countedAt(r) + ' Part of any yearly change can be mapping error.', 30, 400, W / 2, H - 122, 'center', W - 2 * M, soft);
     text('Downloaded from ' + APP.name + ', available at ' + APP.url, 34, 700, W / 2, H - 66, 'center', W - 2 * M);
