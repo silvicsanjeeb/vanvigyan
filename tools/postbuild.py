@@ -7,7 +7,7 @@ Finishing touches after `hugo` has built the site (called by build.sh):
      the menu, follow links and share buttons are the same on every page. Silvics'
      own light/dark button is removed (the header's button switches both).
   2. Embedded apps (/embed/kankali/, /embed/iofhc-map/, /embed/iofhc-forest-dashboard/): removes the IOF-HC map's
-     "Silvics" button and keeps search engines on the /apps/... pages.
+     "Silvics" button and keeps search engines on the /apps/... or /resources/... pages.
   3. Writes search-index.json, a small backup index used when Pagefind can't load.
 
 Usage:  python3 tools/postbuild.py public
@@ -145,7 +145,7 @@ for root, _, files in os.walk(os.path.join(PUBLIC, "silvics")):
             n_silvics += 1
 
 # ---------------------------------------------------------------- 2. Embedded apps
-# Each app's own start page becomes app.html (shown in the frame on /apps/<name>/).
+# Each app's own start page becomes app.html (shown in the frame on /apps/<name>/ or /resources/<name>/).
 # Its index.html becomes a small page with the breadcrumb  vanvigyan / apps / <name>  on top and
 # the app below it, for "open in a new tab". Opening app.html on its own goes to that page.
 # An app kept in static/embed/<name>/ already has its app.html, which is then used as it is.
@@ -175,7 +175,9 @@ if os.path.isdir(embed_root):
         tm = re.search(r"(?is)<title>(.*?)</title>", t)
         title = html.unescape(re.sub(r"\s+", " ", tm.group(1))).strip() if tm else app
         page_tm = None
-        app_page = os.path.join(PUBLIC, "apps", app, "index.html")
+        # the page that shows this app: /apps/<name>/ or /resources/<name>/
+        section = "resources" if os.path.isfile(os.path.join(PUBLIC, "resources", app, "index.html")) else "apps"
+        app_page = os.path.join(PUBLIC, section, app, "index.html")
         if os.path.isfile(app_page):
             page_tm = re.search(r"(?is)<title>(.*?)</title>", read(app_page))
         if page_tm:
@@ -184,14 +186,14 @@ if os.path.isdir(embed_root):
 <html lang="en" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · VanVigyan</title>
-<link rel="canonical" href="{SITE}/apps/{app}/">
+<link rel="canonical" href="{SITE}/{section}/{app}/">
 <link rel="icon" href="/images/logos/vanvigyan-icon.svg" type="image/svg+xml">
 {THEME_JS}{FONTS}{CSS_LINK}
 <style>html,body{{height:100%;margin:0;overflow:hidden}}body{{display:flex;flex-direction:column}}
 .vv-crumbs{{flex:none}}.vv-crumbs .vv-container{{max-width:none}}
 #vv-app-frame{{flex:1;width:100%;border:0;display:block;background:#fff}}</style>
 </head><body>
-{crumb_bar([("VanVigyan.com", "/"), ("apps", "/apps/"), (app, "/apps/" + app + "/")])}
+{crumb_bar([("VanVigyan.com", "/"), (section, "/" + section + "/"), (app, "/" + section + "/" + app + "/")])}
 <iframe id="vv-app-frame" src="app.html" title="{html.escape(title)}" allow="fullscreen; geolocation"></iframe>
 </body></html>"""
         write(start, wrapper)

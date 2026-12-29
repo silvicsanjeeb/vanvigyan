@@ -16,7 +16,7 @@ It is built from the VanVigyan design system: plain HTML + CSS components, one s
 | Sanjeeb's experience, accomplishments, qualifications, contact | `data/cv/sanjeeb-bhattarai/*.yaml` |
 | Sanjeeb's publications, talks, projects | `content/en/authors/sanjeeb-bhattarai/publications|talks|projects/` |
 | Apps | `content/en/apps/<name>/index.md` (`embed:` shows an app in a frame, `link:` opens it, `developed_by:` replaces the author name in the heading) |
-| IoF-HC forest dashboard | page: `content/en/apps/iofhc-forest-dashboard/index.md`; app: `static/embed/iofhc-forest-dashboard/` (`data/` holds published summaries only — never add tree records) |
+| IoF-HC forest dashboard | page: `content/en/resources/iofhc-forest-dashboard/index.md`; app: `static/embed/iofhc-forest-dashboard/` (`data/` holds published summaries only — never add tree records) |
 | Resources (study guides, e.g. Silvics) | `content/en/resources/<name>/index.md` (same fields as Apps) |
 | Facebook / YouTube / LinkedIn / TikTok links, Share buttons | `data/social.yaml` |
 | Menu | `hugo.toml` (`[languages.en.menus]`, `[languages.ne.menus]`) |

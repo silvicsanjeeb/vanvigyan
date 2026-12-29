@@ -22,13 +22,13 @@ sections:
     count: 3
   apps:
     eyebrow: Apps
-    title: Interactive maps and monitoring tools
-    text: Forest monitoring results and maps you can explore in the browser.
+    title: Interactive maps and tools
+    text: Built on publicly available data and tools — explore them in the browser.
     count: 3
   resources:
     eyebrow: Resources
-    title: Study guides for forestry students
-    text: Reference material and course resources for learning and teaching.
+    title: Study guides and data dashboards
+    text: Course material for forestry students, and dashboards of data collected by students and researchers.
     count: 3
   about:
     eyebrow: About VanVigyan

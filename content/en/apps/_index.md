@@ -1,5 +1,5 @@
 ---
 title: Apps
 eyebrow: Interactive
-lede: Forest monitoring results and interactive maps you can explore in the browser.
+lede: Interactive maps and tools built on publicly available data, ready to use in the browser.
 ---

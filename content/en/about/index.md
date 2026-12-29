@@ -9,8 +9,11 @@ lede: An open platform on forests, science and the technologies shaping their fu
 ## What you will find here
 
 - **[Articles](/articles/)** — short pieces, tutorials and stories on forest science and technology.
-- **[Resources](/resources/)** — study guides and course material for forestry students and teachers, such as [Silvics](/resources/silvics/) for SFB 111.
-- **[Apps](/apps/)** — interactive monitoring tools and maps you can use in the browser, such as the [IoF-HC forest dashboard](/apps/iofhc-forest-dashboard/), [Kankali forest change](/apps/kankali/) and the [IOF Hetauda campus map](/apps/iofhc-map/).
+  Write to [articles@vanvigyan.com](mailto:articles@vanvigyan.com) to propose or discuss an article.
+- **[Resources](/resources/)** — study guides for forestry students and teachers, such as [Silvics](/resources/silvics/) for SFB 111, and dashboards of data collected by students and researchers, such as the [IoF-HC forest dashboard](/resources/iofhc-forest-dashboard/) and [Kankali forest change](/resources/kankali/).
+  Write to [resources@vanvigyan.com](mailto:resources@vanvigyan.com) about teaching material and data dashboards.
+- **[Apps](/apps/)** — interactive maps and tools built on publicly available data and tools, such as the [Nepal Land Cover Explorer Lite](/apps/nepal-land-cover-explorer-lite/), the Google Earth Engine-based [Nepal Land Cover Explorer](/apps/nepal-land-cover-explorer/) and the [IOF Hetauda campus map](/apps/iofhc-map/).
+  Write to [apps@vanvigyan.com](mailto:apps@vanvigyan.com) about the apps or to suggest a new one.
 - **[Authors](/authors/)** — the people behind each article, resource and app.
 
 Every article, resource and app lists its authors and three keywords, so you can find related work and the people behind it.
@@ -21,7 +24,22 @@ Use the **EN / नेपाली** switch at the top of every page. Pages that 
 
 ## Contribute {#contribute}
 
-VanVigyan is open to contributions from foresters, researchers, teachers and students. If you would like to write an article, share a teaching resource or publish an interactive app, contact the curator, [Sanjeeb Bhattarai](/authors/sanjeeb-bhattarai/#contact). Each contributor gets an author page that lists their work on the site.
+VanVigyan is open to contributions from foresters, researchers, teachers and students. If you would like to write an article, share a teaching resource or publish an interactive app, write to the matching address — [articles@vanvigyan.com](mailto:articles@vanvigyan.com), [resources@vanvigyan.com](mailto:resources@vanvigyan.com) or [apps@vanvigyan.com](mailto:apps@vanvigyan.com). Each contributor gets an author page that lists their work on the site.
+
+## Collaborate or consult {#collaborate}
+
+We are open to **collaboration** on research, teaching and outreach projects, and to **consultations** on forest inventory and monitoring, GIS and remote sensing, data analysis and visualization, and building interactive maps, dashboards and apps for forestry. Tell us briefly what you have in mind at [mail@vanvigyan.com](mailto:mail@vanvigyan.com).
+
+## Contact {#contact}
+
+| For | Write to |
+| --- | --- |
+| General questions, collaborations and consultations | [mail@vanvigyan.com](mailto:mail@vanvigyan.com) |
+| Articles | [articles@vanvigyan.com](mailto:articles@vanvigyan.com) |
+| Resources | [resources@vanvigyan.com](mailto:resources@vanvigyan.com) |
+| Apps | [apps@vanvigyan.com](mailto:apps@vanvigyan.com) |
+
+You can also reach us on WhatsApp at [@vanvigyan](https://wa.me/vanvigyan).
 
 ## Stay in touch
 

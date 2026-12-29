@@ -9,7 +9,7 @@ Keep both old domains' DNS "proxied" (orange cloud) and remove them from the old
 - Then: **Dynamic** redirect, expression
   `concat("https://vanvigyan.com", http.request.uri.path)` · status **301** · Preserve query string ✔
 
-  (`/silvics/…` stays the same; old `/about/` pages go to the author page; `/kankali/` and `/iofhc-map/` are forwarded to `/apps/…` by `_redirects`.)
+  (`/silvics/…` stays the same; old `/about/` pages go to the author page; `/kankali/` goes to `/resources/kankali/` and `/iofhc-map/` to `/apps/iofhc-map/` (by `_redirects`).)
 
 ## sanjeeb.name.np (and www.)
 Rule 1 — home page:

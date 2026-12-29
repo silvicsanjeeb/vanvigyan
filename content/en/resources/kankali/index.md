@@ -1,6 +1,6 @@
 ---
 title: Kankali Forest Change Monitoring
-weight: 1
+weight: 3
 category: Forest monitoring
 icon: tree
 summary: Kankali Forest Change Monitoring, 2006 → 2016 — how stems, density, species, DBH, height and basal area changed across 65 plots.

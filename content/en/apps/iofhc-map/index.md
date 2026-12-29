@@ -17,4 +17,4 @@ credit: Map data © OpenStreetMap contributors
 
 Zoom and click on the map to find buildings, nurseries, hostels and the campus's land use and land cover. Made with R Leaflet.
 
-For the trees in the campus forest, see the [IoF-HC Forest Summary Data Visualization Dashboard](/apps/iofhc-forest-dashboard/).
+For the trees in the campus forest, see the [IoF-HC Forest Summary Data Visualization Dashboard](/resources/iofhc-forest-dashboard/).
