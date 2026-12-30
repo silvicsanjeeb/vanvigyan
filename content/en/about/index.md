@@ -4,7 +4,7 @@ eyebrow: वन विज्ञान · Forest science
 lede: An open platform on forests, science and the technologies shaping their future — for students, practitioners and the public in Nepal, South Asia and beyond.
 ---
 
-**VanVigyan** (वन विज्ञान — "forest science") shares how emerging tools such as remote sensing, GIS, data science and AI are changing the way we study, monitor and manage forests. It brings together writing, teaching material and interactive tools in one place, in English and Nepali.
+**VanVigyan** (वन विज्ञान — "forest science & technology") shares how emerging tools such as remote sensing, GIS, data science and AI are changing the way we study, monitor and manage forests. It brings together writing, teaching material and interactive tools in one place, in English and Nepali.
 
 ## What you will find here
 
