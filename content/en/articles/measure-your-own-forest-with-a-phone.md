@@ -2,7 +2,7 @@
 title: "Measure your own forest with a phone"
 date: 2026-12-30
 summary: With the right app, a phone can measure a tree trunk in under half a minute. Here is how community forest user groups and students can try it on their own plots, how accurate it is, and why the tape still matters.
-draft: true
+draft: false
 authors:
   - sanjeeb-bhattarai
 keywords:
