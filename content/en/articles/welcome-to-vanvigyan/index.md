@@ -1,7 +1,7 @@
 ---
 title: Welcome to VanVigyan
 date: 2026-12-20
-summary: My websites are now one — VanVigyan brings together articles, teaching resources and interactive forestry apps, in English and Nepali, and is open to other authors too.
+summary: VanVigyan brings together articles, teaching resources and interactive forestry apps, in English and Nepali, and is open to other authors too.
 authors:
   - sanjeeb-bhattarai
 keywords:
