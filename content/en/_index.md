@@ -34,7 +34,7 @@ sections:
     eyebrow: About VanVigyan
     title: Forest science, in the open
     text: |
-      **VanVigyan** (वन विज्ञान, "forest science") shares teaching resources, forest monitoring results and interactive maps — and looks at how emerging tools such as remote sensing, GIS, data science and AI can help us understand and care for forests.
+      **VanVigyan** (वन विज्ञान, "forest science & technology") shares teaching resources, forest monitoring results and interactive maps — and looks at how emerging tools such as remote sensing, GIS, data science and AI can help us understand and care for forests.
 
       It is open to contributions from foresters, researchers, teachers and students. Every article, resource and app is credited to its authors.
     link_text: About VanVigyan
