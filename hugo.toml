@@ -22,7 +22,7 @@ ignoreFiles = ["\\.ipynb$", "\\.Rmd$", "\\.Rmarkdown$", "_cache$"]
   pub_date_format = "January 2006"
   licence = "CC BY 4.0"
   # Google Analytics ID (e.g. G-XXXXXXX). Leave empty to disable.
-  google_analytics = ""
+  google_analytics = "G-DP2S5QC457"
   # Social links (Follow icons) and the Share row are set in data/social.yaml
 
 # ---- Languages: English at /, Nepali at /ne/ ------------------------
