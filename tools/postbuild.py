@@ -43,6 +43,9 @@ SHARE = grab(r'<section class="?vv-share-band"?.*?</section>', home, "share band
 FOOTER = grab(r'<footer class="?vv-footer.*?</footer>', home, "site footer")
 I18N = grab(r'<div id="?vv-i18n"?[^>]*>\s*</div>', home, "interface text")
 SCRIPT = grab(r'<script src="?[^" >]*js/site[^" >]*\.js"?[^>]*></script>', home, "site script")
+# Google tag (only present when google_analytics is set in hugo.toml and the build is production)
+_ga = re.search(r'<script async src="?https://www\.googletagmanager\.com/gtag/js\?id=[^"> ]+"?></script>\s*<script>.*?</script>', home, re.S)
+GTAG = _ga.group(0) if _ga else ""
 FONTS = grab(r'<link rel="?stylesheet"? href="?https://fonts.googleapis.com[^>]*>', home, "font link")
 THEME_JS = grab(r'<script>\(function\(\)\{var \w+;try\{\w+=localStorage\.getItem\("theme"\).*?</script>', home, "theme script")
 CSS_LINK = grab(r'<link rel="?stylesheet"? href="?[^" >]*css/vanvigyan[^" >]*\.css"?[^>]*>', home, "site stylesheet")
@@ -124,7 +127,7 @@ def silvics_page(path):
     page_url = SITE + url_path
     # own light/dark button goes; the VanVigyan header's button switches both
     t = re.sub(r'<button[^>]*id="theme-btn"[^>]*>.*?</button>', "", t, flags=re.S)
-    head_add = FONTS + (f'<link rel="stylesheet" href="{CHROME_CSS}">' if CHROME_CSS else "") + SILVICS_CSS + THEME_JS
+    head_add = GTAG + FONTS + (f'<link rel="stylesheet" href="{CHROME_CSS}">' if CHROME_CSS else "") + SILVICS_CSS + THEME_JS
     t = re.sub(r"</head>", lambda _: head_add + "</head>", t, count=1, flags=re.I)
     header = set_current(chrome_class(HEADER, "vv-chrome"), "/resources/")
     header = set_lang_links(header, url_path, "/ne/resources/silvics/")
@@ -188,7 +191,7 @@ if os.path.isdir(embed_root):
 <title>{html.escape(title)} · VanVigyan</title>
 <link rel="canonical" href="{SITE}/{section}/{app}/">
 <link rel="icon" href="/images/logos/vanvigyan-icon.svg" type="image/svg+xml">
-{THEME_JS}{FONTS}{CSS_LINK}
+{GTAG}{THEME_JS}{FONTS}{CSS_LINK}
 <style>html,body{{height:100%;margin:0;overflow:hidden}}body{{display:flex;flex-direction:column}}
 .vv-crumbs{{flex:none}}.vv-crumbs .vv-container{{max-width:none}}
 #vv-app-frame{{flex:1;width:100%;border:0;display:block;background:#fff}}</style>

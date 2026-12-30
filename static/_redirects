@@ -1,4 +1,14 @@
 # Cloudflare Pages redirects (old addresses -> new). One rule per line: from  to  status
+# ---- Easy-to-remember short paths (Option A) --------------------------
+# Format: /short  /full-page/?utm_...  302   (302 so a target can be changed later)
+# Note: vanvigyan.com/silvics already opens the Silvics app itself (static/silvics), so it needs no rule here.
+# The utm_ tags let Google Analytics show visits from each short path under
+# Reports > Acquisition > Traffic acquisition (source "short", campaign = the path).
+/dashboard      /resources/iofhc-forest-dashboard/?utm_source=short&utm_medium=vanity&utm_campaign=dashboard      302
+/landcover      /apps/nepal-land-cover-explorer-lite/?utm_source=short&utm_medium=vanity&utm_campaign=landcover   302
+/campusmap      /apps/iofhc-map/?utm_source=short&utm_medium=vanity&utm_campaign=campusmap                        302
+/phone          /articles/measure-your-own-forest-with-a-phone/?utm_source=short&utm_medium=vanity&utm_campaign=phone  302
+/sanjeeb        /authors/sanjeeb-bhattarai/?utm_source=short&utm_medium=vanity&utm_campaign=sanjeeb               302
 # Old sbhattarai.com.np paths
 /kankali              /resources/kankali/      301
 /kankali/*            /resources/kankali/      301
