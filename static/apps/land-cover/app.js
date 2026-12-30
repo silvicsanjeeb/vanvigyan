@@ -456,7 +456,7 @@ function choose(level, id, did, lid) {
         showLines(level, wards, function (q) { choose('ward', q, k, lid); });
         if (w) pickFeature('ward', w, null, ', ' + f.properties.name + ', ' + dd.properties.name);
         else pickFeature('local', f, loc.stats[lid], ', ' + dd.properties.name);
-        var t = !wards.length ? 'This is a protected area. It has no wards.' : lid === 'NP0775401' ? 'Limpiyadhura, Kalapani and Lipulekh are not divided into wards in the source data.' : '';
+        var t = !wards.length ? 'This is a protected area. It has no wards.' : lid === 'NP0775401' ? 'Ward 1 includes Limpiyadhura, Kalapani and Lipulekh. The ward source leaves most of that area out, so it was added here.' : '';
         $('regionNote').textContent = t; $('regionNote').hidden = !t;
       });
     }).catch(function (e) { console.warn(e); if (me === pick) { $('regionNote').textContent = 'The boundaries could not be loaded. Choose the district again.'; $('regionNote').hidden = false; } });
