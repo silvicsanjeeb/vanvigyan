@@ -33,7 +33,7 @@ url_pdf: ""
 url_poster: ""
 url_project: ""
 url_slides: ""
-url_source: https://pharmacy.ku.dk/employees/?pure=en%2Fpublications%2Fa-statistical-evaluation-of-community-forest-inventory-data(36e97d40-a1bf-11dd-b6ae-000ea68e967b)%2Fexport.html&fbclid=IwAR2GdCclfLfae5mzbySwD5rsp57sfdIopxefDby0f2-SjndhEUmuVMphf3c
+url_source: https://researchprofiles.ku.dk/en/publications/a-statistical-evaluation-of-community-forest-inventory-data-examp/
 url_video: ""
 ---
 
