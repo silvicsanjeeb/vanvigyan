@@ -33,7 +33,7 @@ tags:
 title: Guidelines for Measuring Carbon Stocks in Community-Managed Forests
 url_code: ""
 url_dataset: ""
-url_pdf: [https://ansab.org.np/storage/product/forest-carbon-measurement-guideline-1579171910.pdf](https://ansab.org.np/publications/guidelines-for-measuring-carbon-stocks-in-community-managed-forests)
+url_pdf: https://ansab.org.np/storage/product/forest-carbon-measurement-guideline-1579171910.pdf
 url_poster: ""
 url_project: ""
 url_slides: ""
