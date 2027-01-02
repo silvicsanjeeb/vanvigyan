@@ -1,6 +1,6 @@
 ---
 title: Deforestation Scanner
-weight: 4
+weight: 2
 category: Satellite analysis
 icon: tree
 summary: Compare Sentinel-2 satellite images from two years and map possible tree canopy loss, right in the browser. Opens on Hetauda and works for any area you choose.
