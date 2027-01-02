@@ -9,6 +9,13 @@
 /campusmap      /apps/iofhc-map/?utm_source=short&utm_medium=vanity&utm_campaign=campusmap                        302
 /phone          /articles/measure-your-own-forest-with-a-phone/?utm_source=short&utm_medium=vanity&utm_campaign=phone  302
 /sanjeeb        /authors/sanjeeb-bhattarai/?utm_source=short&utm_medium=vanity&utm_campaign=sanjeeb               302
+# The tiger article was first published at an address made from its title, with full stops in it
+/articles/the-forest-already-has-a-tiger-alarm.-ai-is-learning-to-hear-it./   /articles/ai-tiger-warning-deer-alarm-calls-nepal/   301
+/articles/the-forest-already-has-a-tiger-alarm.-ai-is-learning-to-hear-it.   /articles/ai-tiger-warning-deer-alarm-calls-nepal/   301
+/articles/the-forest-already-has-a-tiger-alarm.-ai-is-learning-to-hear-it   /articles/ai-tiger-warning-deer-alarm-calls-nepal/   301
+/ne/articles/the-forest-already-has-a-tiger-alarm.-ai-is-learning-to-hear-it./   /ne/articles/ai-tiger-warning-deer-alarm-calls-nepal/   301
+/ne/articles/the-forest-already-has-a-tiger-alarm.-ai-is-learning-to-hear-it.   /ne/articles/ai-tiger-warning-deer-alarm-calls-nepal/   301
+/ne/articles/the-forest-already-has-a-tiger-alarm.-ai-is-learning-to-hear-it   /ne/articles/ai-tiger-warning-deer-alarm-calls-nepal/   301
 # Old sbhattarai.com.np paths
 /kankali              /resources/kankali/      301
 /kankali/*            /resources/kankali/      301
