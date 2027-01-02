@@ -7,7 +7,7 @@ social:
     icon: google-scholar
   - link: https://www.linkedin.com/in/ecosanjeeb/
     icon: linkedin
-  - link: https://orcid.org/my-orcid?orcid=0000-0001-6105-406X
+  - link: https://orcid.org/0000-0001-6105-406X
     icon: orcid
   - link: https://www.researchgate.net/profile/Sanjeeb-Bhattarai
     icon: researchgate
