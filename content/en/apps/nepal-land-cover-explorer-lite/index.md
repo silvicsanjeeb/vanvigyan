@@ -1,6 +1,6 @@
 ---
 title: Nepal Land Cover Explorer Lite
-weight: 5
+weight: 1
 category: Interactive map
 icon: layers
 summary: A light, quick-loading map of Nepal's yearly land cover from 2017 to 2025, with area tables, trends, change maps and downloads for every province, district, local level and ward.
