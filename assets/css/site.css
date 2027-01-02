@@ -20,6 +20,8 @@
 .vv-follow--header .vv-iconbtn { width: 34px; height: 34px; color: var(--ink-muted); }
 .vv-follow--header .vv-iconbtn:hover { color: var(--canopy-green); }
 @media (min-width: 1440px) { .vv-follow--header { display: flex; } }
+/* the follow icons need more room than the page width, or the tagline runs into the menu */
+@media (min-width: 1440px) { .vv-header .vv-container { max-width: 1280px; } }
 .vv-follow--menu { gap: var(--space-1); padding-top: var(--space-3); margin-top: var(--space-2); border-top: 1px solid var(--line); }
 .vv-menu a.vv-iconbtn { display: inline-grid; padding: 0; }
 @media (max-width: 899px) { .vv-nav { display: none !important; } }
