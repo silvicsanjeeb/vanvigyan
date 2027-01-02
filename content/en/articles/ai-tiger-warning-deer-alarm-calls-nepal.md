@@ -1,6 +1,7 @@
 ---
 title: "The forest already has a tiger alarm. AI is learning to hear it."
 date: 2027-01-01
+slug: ai-tiger-warning-deer-alarm-calls-nepal
 summary: A pilot in Bardiya taught small sensors to hear the bark that warns of a tiger. It worked well enough to be interesting, and not well enough to be trusted yet.
 draft: false
 authors:
